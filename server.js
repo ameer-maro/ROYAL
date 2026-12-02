@@ -20,7 +20,7 @@ const kinds = new Set(['task','note','event','project','goal']);
 const hashPassword=(password,salt=randomBytes(16).toString('hex'))=>salt+':'+scryptSync(password,salt,64).toString('hex');
 const verifyPassword=(password,stored)=>{const [salt,hex]=stored.split(':');return timingSafeEqual(Buffer.from(hex,'hex'),scryptSync(password,salt,64))};
 const cookieToken=req=>req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith('royal_session='))?.slice(14);
-const currentUser=req=>{const token=cookieToken(req);if(!token)return null;return db.prepare('SELECT users.id,users.email FROM sessions JOIN users ON users.id=sessions.user_id WHERE token_hash=? AND expires>?').get(createHash('sha256').update(token).digest('hex'),Date.now())||null};
+const currentUser=req=>{const token=cookieToken(req);if(!token)return null;return db.prepare('SELECT users.id,users.email,users.created FROM sessions JOIN users ON users.id=sessions.user_id WHERE token_hash=? AND expires>?').get(createHash('sha256').update(token).digest('hex'),Date.now())||null};
 const setSession=(res,userId,req)=>{const token=randomBytes(32).toString('hex');db.prepare('INSERT INTO sessions(token_hash,user_id,expires) VALUES (?,?,?)').run(createHash('sha256').update(token).digest('hex'),userId,Date.now()+30*864e5);res.setHeader('set-cookie',`royal_session=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=2592000${req.headers['x-forwarded-proto']==='https'?'; Secure':''}`)};
 const languages=new Set(['en','es','fr','ar','de','pt','hi','it','ja','ko','zh','ru','tr','nl','sv','da','no','fi','pl','uk','el','he','id','ms','th','vi','bn','ur','fa','sw']);
 const json = (res, code, value) => { res.writeHead(code, {'content-type':'application/json; charset=utf-8'}); res.end(JSON.stringify(value)); };
@@ -52,6 +52,15 @@ const server = http.createServer(async (req,res) => {
     }
     const user=currentUser(req);
     if(url.pathname.startsWith('/api/')&&!user)return json(res,401,{error:'Sign in to Royal'});
+    if(url.pathname==='/api/auth/change-password'&&req.method==='POST'){
+      const b=await readBody(req),current=String(b.currentPassword||''),next=String(b.newPassword||'');
+      if(next.length<10)return json(res,400,{error:'New password must be at least 10 characters'});
+      const record=db.prepare('SELECT password_hash FROM users WHERE id=?').get(user.id);
+      if(!verifyPassword(current,record.password_hash))return json(res,401,{error:'Current password is incorrect'});
+      db.prepare('UPDATE users SET password_hash=? WHERE id=?').run(hashPassword(next),user.id);
+      const token=cookieToken(req);db.prepare('DELETE FROM sessions WHERE user_id=? AND token_hash<>?').run(user.id,createHash('sha256').update(token).digest('hex'));
+      return json(res,200,{ok:true});
+    }
     if(url.pathname === '/api/items') {
       if(req.method === 'GET') return json(res,200,db.prepare('SELECT id,kind,title,body,due,status,created,updated FROM items WHERE owner_id=? ORDER BY created DESC').all(user.id));
       if(req.method === 'POST') {
@@ -109,4 +118,4 @@ const server = http.createServer(async (req,res) => {
     fs.readFile(file,(err,data)=>{if(err)return json(res,404,{error:'Not found'}); res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream'});res.end(data);});
   } catch(e){json(res,500,{error:e.message||'Server error'});}
 });
-server.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('Ameer Workspace running on port '+(process.env.PORT||3000)));
+server.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('Royal running on port '+(process.env.PORT||3000)));

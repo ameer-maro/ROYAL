@@ -18,7 +18,7 @@ A personal workspace for planning, creating, exploring and staying informed.
 ![Vercel](https://img.shields.io/badge/Hosting-Vercel-000000?style=for-the-badge&logo=vercel)
 ![Neon](https://img.shields.io/badge/Database-Neon-00E599?style=for-the-badge&logo=postgresql&logoColor=white)
 
-[Explore screenshots](#visual-gallery) · [Feature guide](#feature-guide) · [Architecture](#architecture) · [Setup](#local-setup) · [Resources](#resources)
+[Feature guide](#feature-guide) · [Architecture](#architecture) · [Setup](#local-setup)
 
 </div>
 
@@ -29,19 +29,6 @@ A personal workspace for planning, creating, exploring and staying informed.
 ROYAL brings everyday productivity and useful internet tools together in a single account-based workspace. Rather than switching between disconnected calendars, notes, research pages and coding tools, users can organize their work and explore information in one consistent interface.
 
 The visual experience uses responsive glass surfaces, moving sky details and light, dark or system appearance settings. Desktop and tablet layouts are supported.
-
-## Visual gallery
-
-These images are the existing project screenshots, not generated mockups.
-
-| Dashboard | Account |
-|---|---|
-| ![Dashboard](docs/images/dashboard.png) | ![Account](docs/images/account.png) |
-| A central view of the workspace | Personal profile and account controls |
-
-<div align="center">
-<img src="docs/images/dashboard.png" width="100%" alt="Full Royal dashboard screenshot"/>
-</div>
 
 ## Product mind map
 
@@ -302,22 +289,6 @@ mindmap
      More code studio tools
      Gallery organization
 ```
-
-## Resources
-
-| Resource | Link |
-|---|---|
-| GitHub repository | [ROYAL](https://github.com/ameer-maro/ROYAL) |
-| Creator portfolio | [Ameer](https://ameer-protofilo.vercel.app/) |
-| Node.js | [Documentation](https://nodejs.org/docs/latest/api/) |
-| SQLite | [Documentation](https://sqlite.org/docs.html) |
-| Neon | [Documentation](https://neon.tech/docs) |
-| Vercel | [Documentation](https://vercel.com/docs) |
-| Open-Meteo | [API documentation](https://open-meteo.com/en/docs) |
-| OpenStreetMap | [Project](https://www.openstreetmap.org/) |
-| MyMemory | [API specification](https://mymemory.translated.net/doc/spec.php) |
-| Wikipedia | [API documentation](https://www.mediawiki.org/wiki/API:Main_page) |
-| BBC | [World news](https://www.bbc.com/news/world) |
 
 ## Contributing
 

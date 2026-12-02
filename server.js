@@ -16,11 +16,14 @@ db.exec(`CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY,email TEXT UNIQUE
 CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL,expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS user_settings (user_id TEXT NOT NULL,key TEXT NOT NULL,value TEXT NOT NULL,PRIMARY KEY(user_id,key));
 CREATE TABLE IF NOT EXISTS gallery (id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,name TEXT NOT NULL,mime TEXT NOT NULL,data TEXT NOT NULL,created TEXT NOT NULL);`);
+if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='username'))db.exec('ALTER TABLE users ADD COLUMN username TEXT');
+db.exec("UPDATE users SET username='user_'||substr(replace(id,'-',''),1,12) WHERE username IS NULL OR username=''");
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON users(lower(username))');
 const kinds = new Set(['task','note','event','project','goal']);
 const hashPassword=(password,salt=randomBytes(16).toString('hex'))=>salt+':'+scryptSync(password,salt,64).toString('hex');
 const verifyPassword=(password,stored)=>{const [salt,hex]=stored.split(':');return timingSafeEqual(Buffer.from(hex,'hex'),scryptSync(password,salt,64))};
 const cookieToken=req=>req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith('royal_session='))?.slice(14);
-const currentUser=req=>{const token=cookieToken(req);if(!token)return null;return db.prepare('SELECT users.id,users.email,users.created FROM sessions JOIN users ON users.id=sessions.user_id WHERE token_hash=? AND expires>?').get(createHash('sha256').update(token).digest('hex'),Date.now())||null};
+const currentUser=req=>{const token=cookieToken(req);if(!token)return null;return db.prepare('SELECT users.id,users.email,users.username,users.created FROM sessions JOIN users ON users.id=sessions.user_id WHERE token_hash=? AND expires>?').get(createHash('sha256').update(token).digest('hex'),Date.now())||null};
 const setSession=(res,userId,req)=>{const token=randomBytes(32).toString('hex');db.prepare('INSERT INTO sessions(token_hash,user_id,expires) VALUES (?,?,?)').run(createHash('sha256').update(token).digest('hex'),userId,Date.now()+30*864e5);res.setHeader('set-cookie',`royal_session=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=2592000${req.headers['x-forwarded-proto']==='https'?'; Secure':''}`)};
 const languages=new Set(['en','es','fr','ar','de','pt','hi','it','ja','ko','zh','ru','tr','nl','sv','da','no','fi','pl','uk','el','he','id','ms','th','vi','bn','ur','fa','sw']);
 const json = (res, code, value) => { res.writeHead(code, {'content-type':'application/json; charset=utf-8'}); res.end(JSON.stringify(value)); };
@@ -28,23 +31,26 @@ const readBody = async req => { let raw=''; for await (const chunk of req) { raw
 const clean = value => String(value ?? '').trim().slice(0,10000);
 const runFile=promisify(execFile);
 const publicJson=async url=>JSON.parse((await runFile('curl',['-fsSL','--max-time','12',url],{maxBuffer:2_000_000})).stdout);
+const decodeXml=s=>s.replace(/^<!\[CDATA\[|\]\]>$/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+let newsCache={at:0,items:[]};
 const mime = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'};
 const server = http.createServer(async (req,res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     if(url.pathname==='/api/auth/me')return json(res,200,{user:currentUser(req)});
     if(url.pathname==='/api/auth/register'&&req.method==='POST'){
-      const b=await readBody(req),email=clean(b.email).toLowerCase().slice(0,200),password=String(b.password||'');
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<10)return json(res,400,{error:'Use a valid email and a password of at least 10 characters'});
+      const b=await readBody(req),email=clean(b.email).toLowerCase().slice(0,200),username=clean(b.username).toLowerCase(),password=String(b.password||'');
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<10||!/^[a-z0-9_]{3,24}$/.test(username))return json(res,400,{error:'Use a valid email, a unique username (3–24 letters, numbers, or underscores), and a password of at least 10 characters'});
       if(db.prepare('SELECT id FROM users WHERE email=?').get(email))return json(res,409,{error:'Email already registered'});
-      const first=!db.prepare('SELECT id FROM users LIMIT 1').get(),id=crypto.randomUUID();db.prepare('INSERT INTO users(id,email,password_hash,created) VALUES (?,?,?,?)').run(id,email,hashPassword(password),new Date().toISOString());
+      if(db.prepare('SELECT id FROM users WHERE lower(username)=?').get(username))return json(res,409,{error:'Username already taken'});
+      const first=!db.prepare('SELECT id FROM users LIMIT 1').get(),id=crypto.randomUUID();db.prepare('INSERT INTO users(id,email,username,password_hash,created) VALUES (?,?,?,?,?)').run(id,email,username,hashPassword(password),new Date().toISOString());
       if(first){db.prepare('UPDATE items SET owner_id=? WHERE owner_id IS NULL').run(id);db.prepare('INSERT INTO user_settings(user_id,key,value) SELECT ?,key,value FROM settings').run(id)}
-      setSession(res,id,req);return json(res,201,{user:{id,email}});
+      setSession(res,id,req);return json(res,201,{user:{id,email,username}});
     }
     if(url.pathname==='/api/auth/login'&&req.method==='POST'){
-      const b=await readBody(req),user=db.prepare('SELECT * FROM users WHERE email=?').get(clean(b.email).toLowerCase());
+      const b=await readBody(req),identity=clean(b.email).toLowerCase(),user=db.prepare('SELECT * FROM users WHERE email=? OR lower(username)=?').get(identity,identity);
       if(!user||!verifyPassword(String(b.password||''),user.password_hash))return json(res,401,{error:'Invalid email or password'});
-      setSession(res,user.id,req);return json(res,200,{user:{id:user.id,email:user.email}});
+      setSession(res,user.id,req);return json(res,200,{user:{id:user.id,email:user.email,username:user.username}});
     }
     if(url.pathname==='/api/auth/logout'&&req.method==='POST'){
       const token=cookieToken(req);if(token)db.prepare('DELETE FROM sessions WHERE token_hash=?').run(createHash('sha256').update(token).digest('hex'));
@@ -52,6 +58,11 @@ const server = http.createServer(async (req,res) => {
     }
     const user=currentUser(req);
     if(url.pathname.startsWith('/api/')&&!user)return json(res,401,{error:'Sign in to Royal'});
+    if(url.pathname==='/api/auth/username'&&req.method==='PUT'){
+      const username=clean((await readBody(req)).username).toLowerCase();if(!/^[a-z0-9_]{3,24}$/.test(username))return json(res,400,{error:'Use 3–24 letters, numbers, or underscores'});
+      if(db.prepare('SELECT id FROM users WHERE lower(username)=? AND id<>?').get(username,user.id))return json(res,409,{error:'Username already taken'});
+      db.prepare('UPDATE users SET username=? WHERE id=?').run(username,user.id);return json(res,200,{username});
+    }
     if(url.pathname==='/api/auth/change-password'&&req.method==='POST'){
       const b=await readBody(req),current=String(b.currentPassword||''),next=String(b.newPassword||'');
       if(next.length<10)return json(res,400,{error:'New password must be at least 10 characters'});
@@ -82,6 +93,12 @@ const server = http.createServer(async (req,res) => {
     if(url.pathname==='/api/gallery'){
       if(req.method==='GET')return json(res,200,db.prepare('SELECT id,name,mime,created FROM gallery WHERE owner_id=? ORDER BY created DESC').all(user.id));
       if(req.method==='POST'){const b=await readBody(req),name=clean(b.name).slice(0,120),data=String(b.data||''),match=data.match(/^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=]+)$/);if(!match||data.length>850000)return json(res,400,{error:'Choose a PNG, JPEG, WebP, or GIF under 600 KB'});const item={id:crypto.randomUUID(),name:name||'Untitled image',mime:match[1],created:new Date().toISOString()};db.prepare('INSERT INTO gallery(id,owner_id,name,mime,data,created) VALUES (?,?,?,?,?,?)').run(item.id,user.id,item.name,item.mime,data,item.created);return json(res,201,item)}
+    }
+    if(url.pathname==='/api/news'&&req.method==='GET'){
+      if(Date.now()-newsCache.at<600000&&newsCache.items.length)return json(res,200,{items:newsCache.items,source:'BBC News'});
+      const xml=(await runFile('curl',['-fsSL','--max-time','12','https://feeds.bbci.co.uk/news/world/rss.xml'],{maxBuffer:2_000_000})).stdout;
+      const items=[...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0,5).map(m=>{const tag=(name)=>decodeXml(m[1].match(new RegExp(`<${name}>([\\s\\S]*?)<\\/${name}>`))?.[1]||'');return {title:tag('title'),url:tag('link'),date:tag('pubDate')}}).filter(i=>i.title&&i.url.startsWith('https://www.bbc.'));
+      newsCache={at:Date.now(),items};return json(res,200,{items,source:'BBC News'});
     }
     const photo=url.pathname.match(/^\/api\/gallery\/([a-f0-9-]+)(\/image)?$/);
     if(photo){const row=db.prepare('SELECT * FROM gallery WHERE id=? AND owner_id=?').get(photo[1],user.id);if(!row)return json(res,404,{error:'Not found'});if(photo[2]&&req.method==='GET'){res.writeHead(200,{'content-type':row.mime,'cache-control':'private, max-age=3600'});return res.end(Buffer.from(row.data.split(',')[1],'base64'))}if(req.method==='DELETE'){db.prepare('DELETE FROM gallery WHERE id=? AND owner_id=?').run(row.id,user.id);return json(res,200,{ok:true})}}

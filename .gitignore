@@ -1,0 +1,4 @@
+workspace.sqlite
+workspace.sqlite-*
+node_modules/
+.env

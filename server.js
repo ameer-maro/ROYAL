@@ -1,0 +1,112 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
+import { DatabaseSync } from 'node:sqlite';
+import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const db = new DatabaseSync(process.env.ROYAL_DB_PATH||path.join(root, 'workspace.sqlite'));
+db.exec(`CREATE TABLE IF NOT EXISTS items (id TEXT PRIMARY KEY, kind TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', due TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open', created TEXT NOT NULL, updated TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);`);
+if(!db.prepare('PRAGMA table_info(items)').all().some(c=>c.name==='owner_id')) db.exec('ALTER TABLE items ADD COLUMN owner_id TEXT');
+db.exec(`CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY,email TEXT UNIQUE NOT NULL,password_hash TEXT NOT NULL,created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL,expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS user_settings (user_id TEXT NOT NULL,key TEXT NOT NULL,value TEXT NOT NULL,PRIMARY KEY(user_id,key));
+CREATE TABLE IF NOT EXISTS gallery (id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,name TEXT NOT NULL,mime TEXT NOT NULL,data TEXT NOT NULL,created TEXT NOT NULL);`);
+const kinds = new Set(['task','note','event','project','goal']);
+const hashPassword=(password,salt=randomBytes(16).toString('hex'))=>salt+':'+scryptSync(password,salt,64).toString('hex');
+const verifyPassword=(password,stored)=>{const [salt,hex]=stored.split(':');return timingSafeEqual(Buffer.from(hex,'hex'),scryptSync(password,salt,64))};
+const cookieToken=req=>req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith('royal_session='))?.slice(14);
+const currentUser=req=>{const token=cookieToken(req);if(!token)return null;return db.prepare('SELECT users.id,users.email FROM sessions JOIN users ON users.id=sessions.user_id WHERE token_hash=? AND expires>?').get(createHash('sha256').update(token).digest('hex'),Date.now())||null};
+const setSession=(res,userId,req)=>{const token=randomBytes(32).toString('hex');db.prepare('INSERT INTO sessions(token_hash,user_id,expires) VALUES (?,?,?)').run(createHash('sha256').update(token).digest('hex'),userId,Date.now()+30*864e5);res.setHeader('set-cookie',`royal_session=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=2592000${req.headers['x-forwarded-proto']==='https'?'; Secure':''}`)};
+const languages=new Set(['en','es','fr','ar','de','pt','hi','it','ja','ko','zh','ru','tr','nl','sv','da','no','fi','pl','uk','el','he','id','ms','th','vi','bn','ur','fa','sw']);
+const json = (res, code, value) => { res.writeHead(code, {'content-type':'application/json; charset=utf-8'}); res.end(JSON.stringify(value)); };
+const readBody = async req => { let raw=''; for await (const chunk of req) { raw += chunk; if(raw.length>1_000_000) throw Error('Request too large'); } return JSON.parse(raw || '{}'); };
+const clean = value => String(value ?? '').trim().slice(0,10000);
+const runFile=promisify(execFile);
+const publicJson=async url=>JSON.parse((await runFile('curl',['-fsSL','--max-time','12',url],{maxBuffer:2_000_000})).stdout);
+const mime = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'};
+const server = http.createServer(async (req,res) => {
+  try {
+    const url = new URL(req.url, 'http://localhost');
+    if(url.pathname==='/api/auth/me')return json(res,200,{user:currentUser(req)});
+    if(url.pathname==='/api/auth/register'&&req.method==='POST'){
+      const b=await readBody(req),email=clean(b.email).toLowerCase().slice(0,200),password=String(b.password||'');
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<10)return json(res,400,{error:'Use a valid email and a password of at least 10 characters'});
+      if(db.prepare('SELECT id FROM users WHERE email=?').get(email))return json(res,409,{error:'Email already registered'});
+      const first=!db.prepare('SELECT id FROM users LIMIT 1').get(),id=crypto.randomUUID();db.prepare('INSERT INTO users(id,email,password_hash,created) VALUES (?,?,?,?)').run(id,email,hashPassword(password),new Date().toISOString());
+      if(first){db.prepare('UPDATE items SET owner_id=? WHERE owner_id IS NULL').run(id);db.prepare('INSERT INTO user_settings(user_id,key,value) SELECT ?,key,value FROM settings').run(id)}
+      setSession(res,id,req);return json(res,201,{user:{id,email}});
+    }
+    if(url.pathname==='/api/auth/login'&&req.method==='POST'){
+      const b=await readBody(req),user=db.prepare('SELECT * FROM users WHERE email=?').get(clean(b.email).toLowerCase());
+      if(!user||!verifyPassword(String(b.password||''),user.password_hash))return json(res,401,{error:'Invalid email or password'});
+      setSession(res,user.id,req);return json(res,200,{user:{id:user.id,email:user.email}});
+    }
+    if(url.pathname==='/api/auth/logout'&&req.method==='POST'){
+      const token=cookieToken(req);if(token)db.prepare('DELETE FROM sessions WHERE token_hash=?').run(createHash('sha256').update(token).digest('hex'));
+      res.setHeader('set-cookie','royal_session=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0');return json(res,200,{ok:true});
+    }
+    const user=currentUser(req);
+    if(url.pathname.startsWith('/api/')&&!user)return json(res,401,{error:'Sign in to Royal'});
+    if(url.pathname === '/api/items') {
+      if(req.method === 'GET') return json(res,200,db.prepare('SELECT id,kind,title,body,due,status,created,updated FROM items WHERE owner_id=? ORDER BY created DESC').all(user.id));
+      if(req.method === 'POST') {
+        const b=await readBody(req); if(!kinds.has(b.kind)||!clean(b.title)) return json(res,400,{error:'Kind and title are required'});
+        const item={id:crypto.randomUUID(),kind:b.kind,title:clean(b.title).slice(0,200),body:clean(b.body),due:clean(b.due).slice(0,40),status:'open',created:new Date().toISOString(),updated:new Date().toISOString()};
+        db.prepare('INSERT INTO items (id,kind,title,body,due,status,created,updated,owner_id) VALUES (@id,@kind,@title,@body,@due,@status,@created,@updated,@owner_id)').run({...item,owner_id:user.id}); return json(res,201,item);
+      }
+    }
+    const match=url.pathname.match(/^\/api\/items\/([a-f0-9-]+)$/);
+    if(match) {
+      const old=db.prepare('SELECT * FROM items WHERE id=? AND owner_id=?').get(match[1],user.id); if(!old) return json(res,404,{error:'Not found'});
+      if(req.method==='DELETE'){db.prepare('DELETE FROM items WHERE id=? AND owner_id=?').run(match[1],user.id); return json(res,200,{ok:true});}
+      if(req.method==='PATCH') {const b=await readBody(req); const item={...old,title:b.title===undefined?old.title:clean(b.title).slice(0,200),body:b.body===undefined?old.body:clean(b.body),due:b.due===undefined?old.due:clean(b.due).slice(0,40),status:['open','done'].includes(b.status)?b.status:old.status,updated:new Date().toISOString()}; if(!item.title)return json(res,400,{error:'Title required'}); db.prepare('UPDATE items SET title=@title,body=@body,due=@due,status=@status,updated=@updated WHERE id=@id').run({id:item.id,title:item.title,body:item.body,due:item.due,status:item.status,updated:item.updated}); return json(res,200,item);}
+    }
+    if(url.pathname==='/api/settings'){
+      if(req.method==='GET') return json(res,200,Object.fromEntries(db.prepare('SELECT key,value FROM user_settings WHERE user_id=?').all(user.id).map(r=>[r.key,r.value])));
+      if(req.method==='PUT'){const b=await readBody(req); for(const [key,value] of Object.entries(b)){if(['name','language','theme','city'].includes(key)) db.prepare('INSERT INTO user_settings(user_id,key,value) VALUES (?,?,?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value').run(user.id,key,clean(value).slice(0,100));} return json(res,200,{ok:true});}
+    }
+    if(url.pathname==='/api/gallery'){
+      if(req.method==='GET')return json(res,200,db.prepare('SELECT id,name,mime,created FROM gallery WHERE owner_id=? ORDER BY created DESC').all(user.id));
+      if(req.method==='POST'){const b=await readBody(req),name=clean(b.name).slice(0,120),data=String(b.data||''),match=data.match(/^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=]+)$/);if(!match||data.length>850000)return json(res,400,{error:'Choose a PNG, JPEG, WebP, or GIF under 600 KB'});const item={id:crypto.randomUUID(),name:name||'Untitled image',mime:match[1],created:new Date().toISOString()};db.prepare('INSERT INTO gallery(id,owner_id,name,mime,data,created) VALUES (?,?,?,?,?,?)').run(item.id,user.id,item.name,item.mime,data,item.created);return json(res,201,item)}
+    }
+    const photo=url.pathname.match(/^\/api\/gallery\/([a-f0-9-]+)(\/image)?$/);
+    if(photo){const row=db.prepare('SELECT * FROM gallery WHERE id=? AND owner_id=?').get(photo[1],user.id);if(!row)return json(res,404,{error:'Not found'});if(photo[2]&&req.method==='GET'){res.writeHead(200,{'content-type':row.mime,'cache-control':'private, max-age=3600'});return res.end(Buffer.from(row.data.split(',')[1],'base64'))}if(req.method==='DELETE'){db.prepare('DELETE FROM gallery WHERE id=? AND owner_id=?').run(row.id,user.id);return json(res,200,{ok:true})}}
+    if(url.pathname==='/api/translate' && req.method==='POST'){
+      const b=await readBody(req); const text=clean(b.text).slice(0,450); const source=clean(b.source||'en').slice(0,8); const lang=clean(b.lang).slice(0,8);
+      if(!text||!languages.has(source)||!languages.has(lang))return json(res,400,{error:'Enter text and choose valid languages'});
+      if(source===lang)return json(res,200,{text,notice:'Source and target are the same language.'});
+      const data=await publicJson(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${source}%7C${lang}`); if(data.responseStatus!==200||!data.responseData?.translatedText)return json(res,502,{error:data.responseDetails||'Translation unavailable for this pair'}); return json(res,200,{text:data.responseData.translatedText,notice:'Public translation service; limits and accuracy vary.'});
+    }
+    if(url.pathname==='/api/geocode' && req.method==='GET'){
+      const place=clean(url.searchParams.get('q')).slice(0,120); if(!place)return json(res,400,{error:'Enter a place'});
+      const data=await publicJson('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(place));if(!data.length)return json(res,404,{error:'Place not found'});
+      return json(res,200,{lat:Number(data[0].lat),lon:Number(data[0].lon),name:data[0].display_name});
+    }
+    if(url.pathname==='/api/search' && req.method==='GET'){
+      const query=clean(url.searchParams.get('q')).slice(0,180);if(!query)return json(res,400,{error:'Enter a question'});
+      const endpoint='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(query)+'&gsrlimit=3&prop=extracts%7Cpageimages&exintro=1&explaintext=1&pithumbsize=700&format=json';
+      const data=await publicJson(endpoint);
+      const pages=Object.values(data.query?.pages||{}).sort((a,b)=>a.index-b.index).filter(p=>p.extract);
+      if(!pages.length)return json(res,200,{answer:'No reliable answer found in the encyclopedia for this search.',sources:[]});
+      const top=pages[0];return json(res,200,{answer:top.extract.slice(0,1600),image:top.thumbnail?.source||null,sources:pages.map(p=>({title:p.title,url:'https://en.wikipedia.org/?curid='+p.pageid}))});
+    }
+    if(url.pathname==='/api/weather' && req.method==='GET'){
+      const place=clean(url.searchParams.get('q')).slice(0,120),lat=Number(url.searchParams.get('lat')),lon=Number(url.searchParams.get('lon'));
+      let location;if(url.searchParams.has('lat')&&url.searchParams.has('lon')&&Math.abs(lat)<=90&&Math.abs(lon)<=180)location={name:'Your location',latitude:lat,longitude:lon};
+      else {if(!place)return json(res,400,{error:'Enter a city'});const geo=await publicJson('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(place));location=geo.results?.[0]}
+      if(!location)return json(res,404,{error:'City not found'});
+      const data=await publicJson(`https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=3&timezone=auto`);
+      return json(res,200,{place:[location.name,location.country].filter(Boolean).join(', '),current:data.current,daily:data.daily,units:data.current_units,source:'Open-Meteo'});
+    }
+    if(url.pathname.startsWith('/api/'))return json(res,404,{error:'Unknown endpoint'});
+    const file=path.join(root,'public',url.pathname==='/'?'index.html':url.pathname);
+    if(!file.startsWith(path.join(root,'public')+path.sep))return json(res,403,{error:'Forbidden'});
+    fs.readFile(file,(err,data)=>{if(err)return json(res,404,{error:'Not found'}); res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream'});res.end(data);});
+  } catch(e){json(res,500,{error:e.message||'Server error'});}
+});
+server.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('Ameer Workspace running on port '+(process.env.PORT||3000)));

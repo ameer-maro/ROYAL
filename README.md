@@ -1,72 +1,338 @@
-# Royal
+<div align="center">
 
-![Animated Royal banner](docs/royal-banner.svg)
+<img src="public/logo.svg" width="100" alt="Official Royal star and R logo"/>
 
-Royal is a personal workspace for planning, creating, and staying informed. Its glass interface adapts to desktop and tablet screens, with moving sky details and a light, dark, or automatic system theme.
+<img src="docs/royal-banner.svg" width="100%" alt="Original animated Royal banner"/>
 
-[See the dashboard](docs/images/dashboard.png) · [See the account page](docs/images/account.png) · [Ameer's portfolio](https://ameer-protofilo.vercel.app/)
+# ROYAL
 
-## A look inside
+### Your day. Your ideas. Your kingdom.
 
-![Royal dashboard screenshot](docs/images/dashboard.png)
+A personal workspace for planning, creating, exploring and staying informed.
 
-![Royal account screenshot](docs/images/account.png)
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&duration=3000&pause=1000&color=B88AEF&center=true&vCenter=true&width=650&lines=Plan+your+day.;Create+something+new.;Explore+the+world.;Make+your+workspace+your+own." alt="Animated Royal feature headline"/>
 
-## What it does
+[![GitHub](https://img.shields.io/badge/Repository-ROYAL-211638?style=for-the-badge&logo=github)](https://github.com/ameer-maro/ROYAL)
+[![Portfolio](https://img.shields.io/badge/Creator-Ameer-C9A45C?style=for-the-badge)](https://ameer-protofilo.vercel.app/)
+![Node](https://img.shields.io/badge/Node.js-24%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Vercel](https://img.shields.io/badge/Hosting-Vercel-000000?style=for-the-badge&logo=vercel)
+![Neon](https://img.shields.io/badge/Database-Neon-00E599?style=for-the-badge&logo=postgresql&logoColor=white)
 
-| Area | Features |
-| --- | --- |
-| Workspace | Tasks, notes, projects, goals, events, and a monthly calendar stored per account. |
-| Account | Email registration, unique usernames, sign-in using email or username, sign-out, password change, and profile editing. |
-| Gallery | Private image uploads and PNG, JPG, or WebP downloads. |
-| Weather & GPS | Current conditions and a three-day forecast from Open-Meteo, with OpenStreetMap location display. |
-| Translation | Source and target choices across 30 languages through MyMemory. |
-| Research | Wikipedia summary, source links, and an image when the article has one. |
-| News | Live BBC World headlines on Home, cached briefly to avoid excessive requests. |
-| Code studio | Browser runner for JavaScript and HTML/CSS experiments. |
-| Settings | Display name, navigation language, default city, theme, and JSON data export. |
+[Explore screenshots](#visual-gallery) · [Feature guide](#feature-guide) · [Architecture](#architecture) · [Setup](#local-setup) · [Resources](#resources)
 
-The top navigation groups pages into Workspace, Tools, and Account. The new star-and-R logo is in [`public/logo.svg`](public/logo.svg).
+</div>
 
-## Run locally
+---
 
-1. Install [Node.js 24 or newer](https://nodejs.org/).
-2. Clone this repository, run `npm install`, then run `npm start` from its root.
-3. Open `http://localhost:3000` and create an account.
+## The vision
 
-Royal creates a local `workspace.sqlite` file on first run. Git ignores this file. You can set `PORT` to change the listening port and `ROYAL_DB_PATH` to choose another SQLite file, for example for an isolated test.
+ROYAL brings everyday productivity and useful internet tools together in a single account-based workspace. Rather than switching between disconnected calendars, notes, research pages and coding tools, users can organize their work and explore information in one consistent interface.
 
-On an older Royal database, the first account created receives existing records that were saved before accounts existed. Create that first account yourself before sharing the server. Other accounts have separate items, settings, and gallery images.
+The visual experience uses responsive glass surfaces, moving sky details and light, dark or system appearance settings. Desktop and tablet layouts are supported.
 
-## How it works
+## Visual gallery
 
-```text
-Browser UI (HTML, CSS, JavaScript)
-          ↓ same-origin requests
-Local Node.js API → SQLite (users, sessions, workspace data, gallery)
-Vercel Function API → Neon Postgres (users, sessions, workspace data, gallery)
-          ↘ BBC RSS / Open-Meteo / OpenStreetMap / MyMemory / Wikipedia
+These images are the existing project screenshots, not generated mockups.
+
+| Dashboard | Account |
+|---|---|
+| ![Dashboard](docs/images/dashboard.png) | ![Account](docs/images/account.png) |
+| A central view of the workspace | Personal profile and account controls |
+
+<div align="center">
+<img src="docs/images/dashboard.png" width="100%" alt="Full Royal dashboard screenshot"/>
+</div>
+
+## Product mind map
+
+```mermaid
+mindmap
+  root((ROYAL))
+    Workspace
+      Tasks
+      Notes
+      Projects
+      Goals
+      Events
+      Monthly calendar
+    Explore
+      World news
+      Weather
+      GPS and maps
+      Wikipedia research
+      Translation
+    Create
+      JavaScript runner
+      HTML and CSS runner
+      Private gallery
+      Image downloads
+    Account
+      Registration
+      Email or username login
+      Profile
+      Password changes
+      Sessions
+    Personalization
+      Theme
+      Navigation language
+      Default city
+      Data export
 ```
 
-Passwords use salted scrypt hashes. Sessions use HTTP-only, SameSite cookies. Gallery images are returned only to their owner. Changing a password ends other sessions. The API checks ownership for workspace and gallery records.
+## Feature guide
 
-## Hosting and limits
+| Module | What it offers | Why it matters |
+|---|---|---|
+| Home | Workspace overview and BBC World headlines | Start the day with useful context |
+| Tasks | Account-specific task organization | Keep responsibilities visible |
+| Notes | Personal written information | Capture ideas and reminders |
+| Projects | Organize ongoing work | Separate larger initiatives |
+| Goals | Track personal objectives | Keep long-term priorities in view |
+| Calendar | Monthly view and events | Plan around important dates |
+| Gallery | Private image uploads and PNG, JPG or WebP downloads | Keep visual assets accessible |
+| Weather and GPS | Current weather, three-day forecast and OpenStreetMap location | Understand local conditions |
+| Translation | MyMemory translation across 30 languages | Explore multilingual text |
+| Research | Wikipedia summaries, source links and available images | Find starting points for learning |
+| News | BBC World headlines with brief caching | Stay informed |
+| Code studio | JavaScript and HTML/CSS browser runner | Experiment with web code |
+| Account | Registration, unique usernames, login and password changes | Separate personal workspaces |
+| Settings | Theme, city, navigation language and JSON export | Customize the experience |
 
-Royal's `api/index.js` runs as a Vercel Function and stores account and workspace data in Neon Postgres. In Vercel, connect a Neon database to the `royal` project for Production and Preview with the `ROYAL_` prefix. The connection must provide `ROYAL_DATABASE_URL`. Pushes to the linked GitHub repository trigger deployments. The API creates its tables on first use. The local SQLite database and hosted Neon database hold separate accounts and data.
+### Workspace: organize and plan
 
-Check `/api/health` on the deployment. It should return `{"ok":true,"database":true}` after verifying the database schema. Then create an account on the hosted site; sign-in and saved items should persist across reloads. If the health route reports `database:false`, reconnect Neon and redeploy so the new environment variable reaches the deployment.
+Tasks, notes, projects, goals and calendar events are stored per account. The Workspace navigation groups planning tools so users can move between daily responsibilities and longer-term ideas.
 
-The Cloud preview is owner-only. The public weather, map, translation, research, and news providers may have downtime, rate limits, or incomplete information. The language setting translates navigation in English, Spanish, French, and Arabic; the rest of the interface currently uses English. The runner supports JavaScript and HTML/CSS only. Gallery uploads are limited to 600 KB per image.
+### Tools: discover and create
 
-## Project layout
+Weather uses Open-Meteo; maps use OpenStreetMap. Translation uses MyMemory, research uses Wikipedia, and Home news uses BBC RSS. These are external services, so availability and response quality depend on their providers.
+
+The code studio is a browser-based JavaScript and HTML/CSS experiment space, not a general-purpose compiler or server-side execution environment.
+
+### Account: make it yours
+
+ROYAL supports email registration, unique usernames, sign-in by email or username, profile editing, password changes and sign-out. Personal workspace records and gallery images are scoped to their owner.
+
+### Personalization
+
+| Setting | Behavior |
+|---|---|
+| Appearance | Light, dark or automatic system theme |
+| Navigation language | English, Spanish, French or Arabic |
+| Default city | Preferred weather location |
+| Display name | Personal profile identity |
+| Export | JSON data export |
+
+Navigation translation does not currently translate the entire interface.
+
+## User journey
+
+```mermaid
+flowchart TD
+ A[Open ROYAL] --> B{Have an account?}
+ B -->|No| C[Register]
+ B -->|Yes| D[Sign in]
+ C --> E[Home dashboard]
+ D --> E
+ E --> F[Workspace]
+ E --> G[Tools]
+ E --> H[Account and settings]
+ F --> I[Tasks, notes, projects, goals, calendar]
+ G --> J[Weather, maps, translation, research, code]
+ H --> K[Profile, gallery, preferences]
+ I --> L[Account-specific storage]
+ K --> L
+ classDef royal fill:#352354,color:#fff,stroke:#c9a45c
+ class A,E,F,G,H royal
+```
+
+## Architecture
+
+ROYAL uses a browser frontend with HTML, CSS and JavaScript, and two server environments: a local Node.js API with SQLite and a Vercel Function with Neon Postgres.
+
+```mermaid
+flowchart TB
+ U[Browser] --> UI[HTML / CSS / JavaScript]
+ UI --> API[Same-origin API requests]
+ API --> L[Local Node.js server]
+ API --> V[Vercel Function]
+ L --> S[(SQLite)]
+ V --> P[(Neon Postgres)]
+ L --> X[External services]
+ V --> X
+ X --> W[Open-Meteo]
+ X --> M[OpenStreetMap]
+ X --> T[MyMemory]
+ X --> R[Wikipedia]
+ X --> N[BBC RSS]
+ classDef royal fill:#352354,color:#fff,stroke:#c9a45c
+ class UI,API,L,V royal
+```
+
+### Technology stack
+
+![HTML](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+![CSS](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+
+| Layer | Responsibility |
+|---|---|
+| Browser | Render pages, navigation, theme and interactions |
+| API | Authentication, authorization, workspace operations and service adapters |
+| SQLite | Local account and workspace persistence |
+| Neon Postgres | Hosted account and workspace persistence |
+| External providers | Weather, maps, news, research and translation |
+
+## Security and data flow
+
+```mermaid
+sequenceDiagram
+ participant U as User
+ participant B as Browser
+ participant A as Royal API
+ participant D as Database
+ U->>B: Sign in
+ B->>A: Submit credentials
+ A->>D: Look up account
+ D-->>A: Account and password hash
+ A->>A: Verify salted scrypt hash
+ A-->>B: HTTP-only session cookie
+ B->>A: Request workspace
+ A->>D: Query records scoped to owner
+ D-->>A: Authorized records
+ A-->>B: Personal workspace
+```
+
+Passwords use salted scrypt hashes. Sessions use HTTP-only, SameSite cookies. Password changes end other sessions. Workspace and gallery API operations check record ownership. These are documented safeguards, not a claim of an independent security audit.
+
+## Local setup
+
+Install [Node.js 24 or newer](https://nodejs.org/), then:
+
+```bash
+git clone https://github.com/ameer-maro/ROYAL.git
+cd ROYAL
+npm install
+npm start
+```
+
+Open [http://localhost:3000](http://localhost:3000) and register an account.
+
+| Environment variable | Purpose |
+|---|---|
+| PORT | Override local listening port |
+| ROYAL_DB_PATH | Choose an alternative local SQLite database |
+| ROYAL_DATABASE_URL | Hosted Neon connection string |
+
+The local server creates a Git-ignored `workspace.sqlite` database on first run. If upgrading an older database containing pre-account records, create the first account yourself before sharing the server; the first account receives those existing records.
+
+## Cloud deployment
+
+```mermaid
+flowchart LR
+ A[GitHub push] --> B[Vercel deployment]
+ B --> C[Vercel Function]
+ C --> D[(Neon Postgres)]
+ C --> E[API health check]
+ E --> F{Database ready?}
+ F -->|Yes| G[Register and verify persistence]
+ F -->|No| H[Check connection and redeploy]
+```
+
+Connect a Neon database to the Vercel project for Production and Preview using the `ROYAL_` prefix. Ensure `ROYAL_DATABASE_URL` is available to the function. Tables are created on first use.
+
+Check `/api/health` for a successful response:
+
+```json
+{"ok":true,"database":true}
+```
+
+If the database flag is false, reconnect Neon and redeploy. Local and hosted databases contain separate accounts and records. The cloud preview is owner-only; no public deployment URL is claimed here.
+
+## Project structure
 
 ```text
-public/index.html       App shell
-public/app.js           Pages and interactions
-public/style.css        Responsive glass design
-public/logo.svg         Royal star mark
-server.js               API, accounts, SQLite, and service adapters
-api/index.js            Vercel Function API and Neon Postgres storage
-vercel.json             Vercel API route mapping
-docs/                   Banner and real app screenshots
+ROYAL/
+├── public/
+│   ├── index.html       # Application shell
+│   ├── app.js           # Pages and interactions
+│   ├── style.css        # Responsive glass interface
+│   └── logo.svg         # Official star-and-R logo
+├── api/
+│   └── index.js         # Vercel API and Neon storage
+├── docs/
+│   ├── royal-banner.svg # Original animated banner
+│   └── images/
+│       ├── dashboard.png
+│       └── account.png
+├── server.js            # Local API and SQLite
+└── vercel.json          # API routing
 ```
+
+## Limitations
+
+- Gallery uploads are limited to 600 KB per image.
+- The code runner supports JavaScript and HTML/CSS only.
+- External providers can have downtime, rate limits or incomplete results.
+- Navigation translation is limited to four languages; other interface text is currently English.
+- Cloud preview access is restricted to the owner.
+- README animations depend on GitHub's SVG rendering and external image service availability.
+
+## Suggested roadmap
+
+These are possible future improvements, not promises or implemented features.
+
+```mermaid
+mindmap
+ root((Future ROYAL))
+   Productivity
+     Search across workspace
+     Recurring tasks
+     Calendar improvements
+   Experience
+     More interface translations
+     Accessibility testing
+     Mobile refinements
+   Reliability
+     Provider error handling
+     Automated tests
+     Backup and recovery
+   Creativity
+     More code studio tools
+     Gallery organization
+```
+
+## Resources
+
+| Resource | Link |
+|---|---|
+| GitHub repository | [ROYAL](https://github.com/ameer-maro/ROYAL) |
+| Creator portfolio | [Ameer](https://ameer-protofilo.vercel.app/) |
+| Node.js | [Documentation](https://nodejs.org/docs/latest/api/) |
+| SQLite | [Documentation](https://sqlite.org/docs.html) |
+| Neon | [Documentation](https://neon.tech/docs) |
+| Vercel | [Documentation](https://vercel.com/docs) |
+| Open-Meteo | [API documentation](https://open-meteo.com/en/docs) |
+| OpenStreetMap | [Project](https://www.openstreetmap.org/) |
+| MyMemory | [API specification](https://mymemory.translated.net/doc/spec.php) |
+| Wikipedia | [API documentation](https://www.mediawiki.org/wiki/API:Main_page) |
+| BBC | [World news](https://www.bbc.com/news/world) |
+
+## Contributing
+
+Open an [issue](https://github.com/ameer-maro/ROYAL/issues) for a bug or improvement. For code changes, use a focused branch and describe how you tested the change in your [pull request](https://github.com/ameer-maro/ROYAL/pulls). Never commit database credentials, session secrets or private user data.
+
+---
+
+<div align="center">
+
+<img src="public/logo.svg" width="60" alt="Royal logo"/>
+
+**ROYAL · A workspace with a personality.**
+
+[GitHub](https://github.com/ameer-maro/ROYAL) · [Portfolio](https://ameer-protofilo.vercel.app/)
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:211638,50:684395,100:C9A45C&height=120&section=footer" width="100%" alt="Purple and gold decorative footer"/>
+
+</div>

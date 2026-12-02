@@ -1,1 +1,1 @@
-{"name":"ameer-workspace","version":"1.0.0","type":"module","scripts":{"start":"node server.js"}}
+{"name":"ameer-workspace","version":"1.0.0","type":"module","scripts":{"start":"node server.js"},"dependencies":{"@neondatabase/serverless":"^1.0.2"}}

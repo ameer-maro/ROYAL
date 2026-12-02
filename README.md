@@ -31,7 +31,7 @@ The top navigation groups pages into Workspace, Tools, and Account. The new star
 ## Run locally
 
 1. Install [Node.js 24 or newer](https://nodejs.org/).
-2. Clone this repository and run `npm start` from its root. No npm dependencies are required.
+2. Clone this repository, run `npm install`, then run `npm start` from its root.
 3. Open `http://localhost:3000` and create an account.
 
 Royal creates a local `workspace.sqlite` file on first run. Git ignores this file. You can set `PORT` to change the listening port and `ROYAL_DB_PATH` to choose another SQLite file, for example for an isolated test.
@@ -43,7 +43,8 @@ On an older Royal database, the first account created receives existing records 
 ```text
 Browser UI (HTML, CSS, JavaScript)
           ↓ same-origin requests
-Node.js HTTP API → SQLite (users, sessions, workspace data, gallery)
+Local Node.js API → SQLite (users, sessions, workspace data, gallery)
+Vercel Function API → Neon Postgres (users, sessions, workspace data, gallery)
           ↘ BBC RSS / Open-Meteo / OpenStreetMap / MyMemory / Wikipedia
 ```
 
@@ -51,7 +52,9 @@ Passwords use salted scrypt hashes. Sessions use HTTP-only, SameSite cookies. Ga
 
 ## Hosting and limits
 
-This repository runs locally or on a persistent Node server. It is **not yet a durable Vercel deployment**. Vercel needs managed database and image storage wired to the backend before accounts or gallery content can persist reliably there. Pushing this source to GitHub does not deploy it.
+Royal's `api/index.js` runs as a Vercel Function and stores account and workspace data in Neon Postgres. In Vercel, connect a Neon database to the `royal` project for Production and Preview with the `ROYAL_` prefix. The connection must provide `ROYAL_DATABASE_URL`. Pushes to the linked GitHub repository trigger deployments. The API creates its tables on first use. The local SQLite database and hosted Neon database hold separate accounts and data.
+
+Check `/api/health` on the deployment. It should return `{"ok":true,"database":true}` after verifying the database schema. Then create an account on the hosted site; sign-in and saved items should persist across reloads. If the health route reports `database:false`, reconnect Neon and redeploy so the new environment variable reaches the deployment.
 
 The Cloud preview is owner-only. The public weather, map, translation, research, and news providers may have downtime, rate limits, or incomplete information. The language setting translates navigation in English, Spanish, French, and Arabic; the rest of the interface currently uses English. The runner supports JavaScript and HTML/CSS only. Gallery uploads are limited to 600 KB per image.
 
@@ -63,5 +66,7 @@ public/app.js           Pages and interactions
 public/style.css        Responsive glass design
 public/logo.svg         Royal star mark
 server.js               API, accounts, SQLite, and service adapters
+api/index.js            Vercel Function API and Neon Postgres storage
+vercel.json             Vercel API route mapping
 docs/                   Banner and real app screenshots
 ```

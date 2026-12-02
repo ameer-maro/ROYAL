@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/logo.svg" width="100" alt="Official Royal star and R logo"/>
+<img src="docs/royal-blue-logo.webp" width="160" alt="Blue Royal crown and R logo"/>
 
 <img src="docs/royal-banner.svg" width="100%" alt="Original animated Royal banner"/>
 
@@ -298,7 +298,7 @@ Open an [issue](https://github.com/ameer-maro/ROYAL/issues) for a bug or improve
 
 <div align="center">
 
-<img src="public/logo.svg" width="60" alt="Royal logo"/>
+<img src="docs/royal-blue-logo.webp" width="60" alt="Royal logo"/>
 
 **ROYAL · A workspace with a personality.**
 

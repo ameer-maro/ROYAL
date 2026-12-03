@@ -162,7 +162,7 @@ function localizeNav() {
 }
 $('#nav button[data-view="map"]').remove();
 $('#nav button[data-view="image"]').remove();
-$('#nav').append('<button data-view="cyber">▰ <span>Cyber Surfer</span></button>');
+$("#nav").insertAdjacentHTML("beforeend", '<button data-view="cyber">▰ <span>Cyber Surfer</span></button>');
 $("#nav").insertAdjacentHTML(
   "beforeend",
   '<button data-view="weather">☀ <span>Weather & GPS</span></button><button data-view="gallery">▧ <span>Gallery</span></button><button data-view="about">✦ <span>About Ameer</span></button>',

@@ -135,6 +135,8 @@ Royal Oracle opens from the corner of the workspace. Royal Toggle cycles through
 
 ROYAL supports email registration, unique usernames, sign-in by email or username, profile editing, password changes and sign-out. Personal workspace records, profile photos, app favorites and gallery images are scoped to their owner. Profile photos up to 20 MB are resized in the browser to a small JPEG before upload, then served through the authenticated API. Guests can save a profile photo in their current browser.
 
+New accounts use six-digit email verification codes. To enable delivery in Vercel, add `RESEND_API_KEY`, `ROYAL_EMAIL_FROM` with a verified Resend sender, and optionally `ROYAL_VERIFICATION_SECRET`. Codes expire after 10 minutes, resend requests are limited to once per minute, and existing accounts remain verified.
+
 ### Personalization
 
 | Setting            | Behavior                                                                         |

@@ -15,6 +15,10 @@ async function ensureSchema() {
   if (!schemaReady) schemaReady = (async () => {
     await query('CREATE TABLE IF NOT EXISTS royal_users (id text PRIMARY KEY, email text UNIQUE NOT NULL, username text NOT NULL, password_hash text NOT NULL, created text NOT NULL)');
     await query('ALTER TABLE royal_users ADD COLUMN IF NOT EXISTS avatar text');
+    await query("ALTER TABLE royal_users ADD COLUMN IF NOT EXISTS email_verified boolean NOT NULL DEFAULT true");
+    await query('ALTER TABLE royal_users ADD COLUMN IF NOT EXISTS verification_code_hash text');
+    await query('ALTER TABLE royal_users ADD COLUMN IF NOT EXISTS verification_expires bigint');
+    await query('ALTER TABLE royal_users ADD COLUMN IF NOT EXISTS verification_sent_at bigint');
     await query('CREATE UNIQUE INDEX IF NOT EXISTS royal_users_username_unique ON royal_users (lower(username))');
     await query('CREATE TABLE IF NOT EXISTS royal_sessions (token_hash text PRIMARY KEY, user_id text NOT NULL REFERENCES royal_users(id), expires bigint NOT NULL)');
     await query('CREATE TABLE IF NOT EXISTS royal_items (id text PRIMARY KEY, owner_id text NOT NULL REFERENCES royal_users(id), kind text NOT NULL, title text NOT NULL, body text NOT NULL DEFAULT \'\', due text NOT NULL DEFAULT \'\', status text NOT NULL DEFAULT \'open\', created text NOT NULL, updated text NOT NULL)');
@@ -44,6 +48,15 @@ async function createSession(req, res, userId) {
 const languages = new Set(['en','es','fr','ar','de','pt','hi','it','ja','ko','zh','ru','tr','nl','sv','da','no','fi','pl','uk','el','he','id','ms','th','vi','bn','ur','fa','sw']);
 const validAvatar=value=>typeof value==='string' && value.length<=410000 && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value) && Buffer.byteLength(value.split(',')[1],'base64')<=300000;
 const kinds = new Set(['task','note','event','project','goal','snippet','alarm']);
+const makeVerificationCode = () => String(randomBytes(4).readUInt32BE(0) % 1000000).padStart(6, '0');
+const hashVerificationCode = (email, code) => createHash('sha256').update(`${email}:${code}:${process.env.ROYAL_VERIFICATION_SECRET || 'royal-verification'}`).digest('hex');
+async function sendVerificationEmail(email, code) {
+  const key = process.env.RESEND_API_KEY;
+  const from = process.env.ROYAL_EMAIL_FROM;
+  if (!key || !from) throw new Error('Email delivery is not configured. Add RESEND_API_KEY and ROYAL_EMAIL_FROM in Vercel.');
+  const response = await fetch('https://api.resend.com/emails', { method:'POST', headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'}, body:JSON.stringify({from,to:[email],subject:'Your Royal verification code',html:`<div style="font-family:Arial,sans-serif;max-width:560px"><h1>Verify your Royal account</h1><p>Enter this code in Royal to verify your email:</p><p style="font-size:34px;letter-spacing:10px;font-weight:700;color:#0b2545">${code}</p><p>This code expires in 10 minutes. If you did not create a Royal account, you can ignore this email.</p></div>`}), signal:AbortSignal.timeout(12000) });
+  if (!response.ok) throw new Error('The verification email could not be sent. Check the email settings and try again.');
+}
 async function publicJson(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'RoyalWorkspace/1.0' } });
   if (!response.ok) throw new Error('External service unavailable');
@@ -82,15 +95,31 @@ export default async function handler(req, res) {
       const data = body(req), email = clean(data.email).toLowerCase().slice(0,200), username = clean(data.username).toLowerCase(), password = String(data.password || '');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^[a-z0-9_]{3,24}$/.test(username) || password.length < 10) return send(res, 400, { error: 'Enter a valid email, unique username, and password of at least 10 characters' });
       if(data.avatar && !validAvatar(data.avatar))return send(res,400,{error:'Choose a PNG, JPEG, or WebP profile photo under 300 KB'});
-      const id = randomUUID();
-      const rows = await query('INSERT INTO royal_users(id,email,username,password_hash,created,avatar) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING RETURNING id', [id,email,username,hashPassword(password),new Date().toISOString(),data.avatar||null]);
+      const id = randomUUID(), code = makeVerificationCode(), now = Date.now();
+      const rows = await query('INSERT INTO royal_users(id,email,username,password_hash,created,avatar,email_verified,verification_code_hash,verification_expires,verification_sent_at) VALUES ($1,$2,$3,$4,$5,$6,false,$7,$8,$9) ON CONFLICT DO NOTHING RETURNING id', [id,email,username,hashPassword(password),new Date().toISOString(),data.avatar||null,hashVerificationCode(email,code),now+10*60*1000,now]);
       if (!rows.length) return send(res, 409, { error: 'Email or username already registered' });
-      await createSession(req,res,id); return send(res, 201, { user: { id,email,username,hasAvatar:!!data.avatar } });
+      try { await sendVerificationEmail(email,code); } catch (error) { await query('DELETE FROM royal_users WHERE id=$1',[id]); return send(res, 503, { error: error.message }); }
+      return send(res, 201, { requiresVerification:true, email });
+    }
+    if (path === '/api/auth/verify' && method === 'POST') {
+      const data=body(req), email=clean(data.email).toLowerCase(), code=clean(data.code);
+      const rows=await query('SELECT * FROM royal_users WHERE email=$1 LIMIT 1',[email]), found=rows[0];
+      if(!found || found.email_verified) return send(res,400,{error:'This verification request is no longer active.'});
+      if(!/^\d{6}$/.test(code) || !found.verification_expires || Number(found.verification_expires)<Date.now() || hashVerificationCode(email,code)!==found.verification_code_hash) return send(res,400,{error:'That code is invalid or expired.'});
+      await query('UPDATE royal_users SET email_verified=true,verification_code_hash=NULL,verification_expires=NULL,verification_sent_at=NULL WHERE id=$1',[found.id]);
+      await createSession(req,res,found.id); return send(res,200,{user:{id:found.id,email:found.email,username:found.username,hasAvatar:!!found.avatar}});
+    }
+    if (path === '/api/auth/resend-verification' && method === 'POST') {
+      const data=body(req),email=clean(data.email).toLowerCase(),rows=await query('SELECT * FROM royal_users WHERE email=$1 LIMIT 1',[email]),found=rows[0];
+      if(!found || found.email_verified) return send(res,200,{ok:true});
+      if(found.verification_sent_at && Date.now()-Number(found.verification_sent_at)<60000)return send(res,429,{error:'Wait one minute before requesting another code.'});
+      const code=makeVerificationCode(),now=Date.now(); await sendVerificationEmail(email,code); await query('UPDATE royal_users SET verification_code_hash=$1,verification_expires=$2,verification_sent_at=$3 WHERE id=$4',[hashVerificationCode(email,code),now+10*60*1000,now,found.id]); return send(res,200,{ok:true});
     }
     if (path === '/api/auth/login' && method === 'POST') {
       const data = body(req), identity = clean(data.email).toLowerCase();
       const rows = await query('SELECT * FROM royal_users WHERE email=$1 OR lower(username)=$1 LIMIT 1', [identity]);
       const found = rows[0]; if (!found || !verifyPassword(String(data.password||''),found.password_hash)) return send(res,401,{error:'Invalid email, username, or password'});
+      if (!found.email_verified) return send(res,403,{requiresVerification:true,email:found.email,error:'Verify your email before signing in.'});
       await createSession(req,res,found.id); return send(res,200,{user:{id:found.id,email:found.email,username:found.username,hasAvatar:!!found.avatar}});
     }
     if (path === '/api/auth/logout' && method === 'POST') {

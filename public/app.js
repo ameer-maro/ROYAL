@@ -200,6 +200,11 @@ function authScreen() {
   setAuthMode("login");
   window.localizeRoyal?.();
 }
+function verificationScreen(email) {
+  document.body.classList.add('auth-mode');
+  $('#content').innerHTML = `<div class="auth-screen"><div class="auth-card card"><img src="/royal-logo.png" alt="Royal crowned R logo" width="62"><div class="eyebrow">CHECK YOUR INBOX</div><h1>Verify your email</h1><p class="sub">We sent a six-digit code to <strong>${esc(email)}</strong>. It expires in 10 minutes.</p><form id="verificationForm"><input type="hidden" id="verificationEmail" value="${esc(email)}"><label>Verification code<input id="verificationCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000"></label><button class="primary">Verify email</button></form><button type="button" class="secondary" id="resendVerification">Resend code</button><button type="button" class="link auth-back" id="backToAuth">Use a different email</button><p id="verificationError" role="alert"></p></div></div>`;
+  $('#verificationCode').focus();
+}
 function setAuthMode(mode) {
   $("#authMode").value = mode;
   $("#authSubmit").textContent =
@@ -238,7 +243,7 @@ const api = async (url, method = "GET", body) => {
   } catch {
     throw Error("Royal service is temporarily unavailable");
   }
-  if (!r.ok) throw Error(data.error || "Request failed");
+  if (!r.ok) { const error = Error(data.error || "Request failed"); Object.assign(error, data); throw error; }
   return data;
 };
 const toast = (m) => {
@@ -829,8 +834,14 @@ document.addEventListener(
         window.royalGuest.leave();
         await load();
       } catch (error) {
-        $("#authError").textContent = error.message;
+        if (error.requiresVerification) verificationScreen(error.email || $('#authEmail').value);
+        else $("#authError").textContent = error.message;
       }
+    }
+    if (e.target.id === 'verificationForm') {
+      e.preventDefault(); e.stopPropagation();
+      try { const result = await api('/api/auth/verify','POST',{email:$('#verificationEmail').value,code:$('#verificationCode').value}); user=result.user; await load(); }
+      catch(error) { $('#verificationError').textContent=error.message; }
     }
     if (e.target.id === "galleryForm") {
       e.preventDefault();
@@ -880,6 +891,15 @@ document.addEventListener(
   },
   true,
 );
+document.addEventListener('click', async e => {
+  if (e.target.id === 'backToAuth') authScreen();
+  if (e.target.id === 'resendVerification') {
+    e.target.disabled=true;
+    try { await api('/api/auth/resend-verification','POST',{email:$('#verificationEmail').value}); $('#verificationError').textContent='A new code was sent.'; }
+    catch(error) { $('#verificationError').textContent=error.message; }
+    finally { setTimeout(()=>e.target.disabled=false,60000); }
+  }
+});
 document.addEventListener(
   "click",
   (e) => {

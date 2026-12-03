@@ -22,6 +22,10 @@ if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='username'))db
 db.exec("UPDATE users SET username='user_'||substr(replace(id,'-',''),1,12) WHERE username IS NULL OR username=''");
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON users(lower(username))');
 if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='avatar'))db.exec('ALTER TABLE users ADD COLUMN avatar TEXT');
+if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='email_verified'))db.exec('ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 1');
+if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='verification_code_hash'))db.exec('ALTER TABLE users ADD COLUMN verification_code_hash TEXT');
+if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='verification_expires'))db.exec('ALTER TABLE users ADD COLUMN verification_expires INTEGER');
+if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='verification_sent_at'))db.exec('ALTER TABLE users ADD COLUMN verification_sent_at INTEGER');
 const validAvatar=value=>typeof value==='string' && value.length<=410000 && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value) && Buffer.byteLength(value.split(',')[1],'base64')<=300000;
 const kinds = new Set(['task','note','event','project','goal','snippet','alarm']);
 const hashPassword=(password,salt=randomBytes(16).toString('hex'))=>salt+':'+scryptSync(password,salt,64).toString('hex');
@@ -34,6 +38,9 @@ const json = (res, code, value) => { res.writeHead(code, {'content-type':'applic
 const readBody = async req => { let raw=''; for await (const chunk of req) { raw += chunk; if(raw.length>1_000_000) throw Error('Request too large'); } return JSON.parse(raw || '{}'); };
 const clean = value => String(value ?? '').trim().slice(0,10000);
 const runFile=promisify(execFile);
+const makeVerificationCode=()=>String(randomBytes(4).readUInt32BE(0)%1000000).padStart(6,'0');
+const hashVerificationCode=(email,code)=>createHash('sha256').update(`${email}:${code}:${process.env.ROYAL_VERIFICATION_SECRET||'royal-verification'}`).digest('hex');
+const sendVerificationEmail=async(email,code)=>{const key=process.env.RESEND_API_KEY,from=process.env.ROYAL_EMAIL_FROM;if(!key||!from)throw Error('Email delivery is not configured. Add RESEND_API_KEY and ROYAL_EMAIL_FROM in Vercel.');const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({from,to:[email],subject:'Your Royal verification code',html:`<div style="font-family:Arial,sans-serif;max-width:560px"><h1>Verify your Royal account</h1><p>Enter this code in Royal to verify your email:</p><p style="font-size:34px;letter-spacing:10px;font-weight:700;color:#0b2545">${code}</p><p>This code expires in 10 minutes.</p></div>`}),signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error('The verification email could not be sent. Check the email settings and try again.')};
 const publicJson=async url=>JSON.parse((await runFile('curl',['-fsSL','--max-time','12',url],{maxBuffer:2_000_000})).stdout);
 const decodeXml=s=>s.replace(/^<!\[CDATA\[|\]\]>$/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
 
@@ -58,13 +65,16 @@ const server = http.createServer(async (req,res) => {
       if(b.avatar && !validAvatar(b.avatar))return json(res,400,{error:'Choose a PNG, JPEG, or WebP profile photo under 300 KB'});
       if(db.prepare('SELECT id FROM users WHERE email=?').get(email))return json(res,409,{error:'Email already registered'});
       if(db.prepare('SELECT id FROM users WHERE lower(username)=?').get(username))return json(res,409,{error:'Username already taken'});
-      const first=!db.prepare('SELECT id FROM users LIMIT 1').get(),id=crypto.randomUUID();db.prepare('INSERT INTO users(id,email,username,password_hash,created,avatar) VALUES (?,?,?,?,?,?)').run(id,email,username,hashPassword(password),new Date().toISOString(),b.avatar||null);
+      const first=!db.prepare('SELECT id FROM users LIMIT 1').get(),id=crypto.randomUUID(),code=makeVerificationCode(),now=Date.now();db.prepare('INSERT INTO users(id,email,username,password_hash,created,avatar,email_verified,verification_code_hash,verification_expires,verification_sent_at) VALUES (?,?,?,?,?,?,0,?,?,?)').run(id,email,username,hashPassword(password),new Date().toISOString(),b.avatar||null,hashVerificationCode(email,code),now+600000,now);
       if(first){db.prepare('UPDATE items SET owner_id=? WHERE owner_id IS NULL').run(id);db.prepare('INSERT INTO user_settings(user_id,key,value) SELECT ?,key,value FROM settings').run(id)}
-      setSession(res,id,req);return json(res,201,{user:{id,email,username,hasAvatar:!!b.avatar}});
+      try{await sendVerificationEmail(email,code)}catch(error){db.prepare('DELETE FROM users WHERE id=?').run(id);return json(res,503,{error:error.message})}return json(res,201,{requiresVerification:true,email});
     }
+    if(url.pathname==='/api/auth/verify'&&req.method==='POST'){const b=await readBody(req),email=clean(b.email).toLowerCase(),code=clean(b.code),found=db.prepare('SELECT * FROM users WHERE email=?').get(email);if(!found||found.email_verified)return json(res,400,{error:'This verification request is no longer active.'});if(!/^\d{6}$/.test(code)||!found.verification_expires||found.verification_expires<Date.now()||hashVerificationCode(email,code)!==found.verification_code_hash)return json(res,400,{error:'That code is invalid or expired.'});db.prepare('UPDATE users SET email_verified=1,verification_code_hash=NULL,verification_expires=NULL,verification_sent_at=NULL WHERE id=?').run(found.id);setSession(res,found.id,req);return json(res,200,{user:{id:found.id,email:found.email,username:found.username,hasAvatar:!!found.avatar}})}
+    if(url.pathname==='/api/auth/resend-verification'&&req.method==='POST'){const b=await readBody(req),email=clean(b.email).toLowerCase(),found=db.prepare('SELECT * FROM users WHERE email=?').get(email);if(!found||found.email_verified)return json(res,200,{ok:true});if(found.verification_sent_at&&Date.now()-found.verification_sent_at<60000)return json(res,429,{error:'Wait one minute before requesting another code.'});const code=makeVerificationCode(),now=Date.now();await sendVerificationEmail(email,code);db.prepare('UPDATE users SET verification_code_hash=?,verification_expires=?,verification_sent_at=? WHERE id=?').run(hashVerificationCode(email,code),now+600000,now,found.id);return json(res,200,{ok:true})}
     if(url.pathname==='/api/auth/login'&&req.method==='POST'){
       const b=await readBody(req),identity=clean(b.email).toLowerCase(),user=db.prepare('SELECT * FROM users WHERE email=? OR lower(username)=?').get(identity,identity);
       if(!user||!verifyPassword(String(b.password||''),user.password_hash))return json(res,401,{error:'Invalid email or password'});
+      if(!user.email_verified)return json(res,403,{requiresVerification:true,email:user.email,error:'Verify your email before signing in.'});
       setSession(res,user.id,req);return json(res,200,{user:{id:user.id,email:user.email,username:user.username,hasAvatar:!!user.avatar}});
     }
     if(url.pathname==='/api/auth/logout'&&req.method==='POST'){

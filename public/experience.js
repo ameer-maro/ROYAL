@@ -60,7 +60,7 @@ document.body.insertAdjacentHTML(
 const oracle = document.createElement("aside");
 oracle.id = "royalOracle";
 oracle.className = "royal-oracle";
-oracle.innerHTML = `<button id="oracleLauncher" class="oracle-launcher" aria-expanded="false" aria-controls="oraclePanel" aria-label="Open Royal Oracle"><span class="oracle-spark">✦</span><span>Royal Oracle</span><span class="oracle-badge">Research</span></button>
+oracle.innerHTML = `<button id="oracleLauncher" class="oracle-launcher" aria-expanded="false" aria-controls="oraclePanel" aria-label="Open Royal Oracle"><span class="oracle-spark">✦</span><span>Royal Oracle</span><span class="oracle-badge">AI</span></button>
   <div id="oraclePanel" class="oracle-panel" hidden><div class="oracle-head"><div><small>YOUR CORNER COMPANION</small><h2>Royal Oracle <span>✦</span></h2></div><button id="oracleClose" class="oracle-close" aria-label="Close Royal Oracle">×</button></div>
   <div class="oracle-tabs" role="tablist" aria-label="Oracle tools"><button data-oracle-tab="research" role="tab" aria-selected="true">AI Research</button><button data-oracle-tab="facts" role="tab" aria-selected="false">Royal Toggle</button><button data-oracle-tab="focus" role="tab" aria-selected="false">Focus</button><button data-oracle-tab="quick" role="tab" aria-selected="false">Quick jump</button></div>
   <section class="oracle-content" data-oracle-section="research"><p class="oracle-kicker">RESEARCH A TOPIC</p><form id="oracleResearchForm"><input id="oracleResearchQuery" maxlength="180" required placeholder="Ask about a topic"><button class="oracle-action">Research</button></form><div id="oracleResearchResult" aria-live="polite">Ask a question to see a sourced answer.</div></section>

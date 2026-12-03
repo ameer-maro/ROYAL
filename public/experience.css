@@ -406,6 +406,21 @@ body[data-theme="graphite"] .hero {
 .hero .mark {
   animation: crownFloat 7s ease-in-out infinite alternate;
 }
+.hero .hero-logo {
+  display: block;
+  width: clamp(125px, 16vw, 160px);
+  height: auto;
+  aspect-ratio: 1;
+  flex: none;
+  object-fit: cover;
+  border-radius: 28px;
+  box-shadow: 0 18px 45px #06192e65, 0 0 35px #51c5ff54;
+}
+.brand img,
+.auth-card img {
+  border-radius: 13px;
+  box-shadow: 0 6px 18px #1b63c653;
+}
 .hero .eyebrow {
   color: #f2dcb6;
 }
@@ -891,6 +906,9 @@ body[data-theme="graphite"] .hero {
 }
 
 @media (max-width: 720px) {
+  .hero .hero-logo {
+    display: none;
+  }
   .page {
     padding-bottom: 110px;
   }

@@ -260,7 +260,8 @@ ROYAL/
 │   ├── style.css        # Base responsive interface
 │   ├── experience.css   # Themes, motion and Oracle styles
 │   ├── experience.js    # Royal Oracle and curated facts
-│   └── logo.svg         # Official star-and-R logo
+│   ├── royal-logo.webp  # Crowned R used across the site
+│   └── logo.svg         # Previous logo (retained for reference)
 ├── api/
 │   └── index.js         # Vercel API and Neon storage
 ├── docs/

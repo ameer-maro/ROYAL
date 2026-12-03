@@ -18,15 +18,15 @@
     const grid = document.querySelector('#exploreGrid'), status = document.querySelector('#exploreStatus'), more = document.querySelector('#exploreMore');
     if (!grid) return;
     if (reset) { nextOffset = 0; grid.replaceChildren(); }
-    status.textContent = `Finding ${topic} images…`; more.hidden = true;
+    status.textContent = window.royalLabel?.('Finding images…') || 'Finding images…'; more.hidden = true;
     try {
       const result = await api(`/api/explore?topic=${encodeURIComponent(topic)}&offset=${nextOffset}`);
       if (token !== serial || !grid.isConnected) return;
       nextOffset = result.nextOffset;
       grid.insertAdjacentHTML('beforeend', result.images.map(img => `<article class="explore-card"><img src="${esc(img.image)}" alt="${esc(img.title)}" loading="lazy"><div class="explore-card-body"><strong>${esc(img.title)}</strong><div><button type="button" class="primary" data-explore-save="${esc(img.image)}" data-explore-source="${esc(img.source)}" data-explore-name="${esc(img.title)}">Save to Gallery</button><a href="${esc(img.source)}" target="_blank" rel="noopener noreferrer">Source ↗</a></div></div></article>`).join(''));
-      status.textContent = `${grid.children.length} images · ${result.source}`;
+      status.textContent = `${grid.children.length} ${window.royalLabel?.('images') || 'images'} · ${result.source}`;
       more.hidden = nextOffset === null;
-      if (!result.images.length && !grid.children.length) status.textContent = 'No images found. Try another topic.';
+      if (!result.images.length && !grid.children.length) status.textContent = window.royalLabel?.('No images found. Try another topic.') || 'No images found. Try another topic.';
     } catch(error) { if (token === serial && status.isConnected) status.textContent = error.message || 'Images are temporarily unavailable.'; }
     finally { if (token === serial) loading = false; }
   }
@@ -42,7 +42,7 @@
     save.disabled = true; save.textContent = 'Saving…';
     try {
       const image = await api('/api/gallery/import','POST',{ image:save.dataset.exploreSave, source:save.dataset.exploreSource, name:save.dataset.exploreName });
-      gallery.unshift(image); save.textContent = 'Saved ✓'; toast('Saved to your Gallery');
+      gallery.unshift(image); save.textContent = `${window.royalLabel?.('Saved') || 'Saved'} ✓`; toast(window.royalLabel?.('Saved to your Gallery') || 'Saved to your Gallery');
     } catch(error) { save.disabled = false; save.textContent = 'Save to Gallery'; toast(error.message); }
   });
   document.addEventListener('submit', event => {

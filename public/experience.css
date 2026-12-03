@@ -241,7 +241,8 @@ main {
   padding: 12px 18px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  align-items: stretch;
   gap: 10px;
   flex-wrap: wrap;
   border: 1px solid var(--line);
@@ -254,6 +255,22 @@ main {
   font-size: 12px;
   letter-spacing: .02em;
 }
+.royal-footer-brand, .royal-footer-links { display: grid; gap: 5px; align-content: start; min-width: 145px; }
+.royal-footer-brand { flex: 1 1 280px; grid-template-columns: auto 1fr; column-gap: 10px; }
+.royal-footer-brand .royal-footer-mark { grid-row: span 2; font-size: 18px; }
+.royal-footer-brand strong { color: var(--ink); letter-spacing: .16em; font-size: 13px; }
+.royal-footer-brand small, .royal-footer-links { color: var(--muted); font-size: 11px; }
+.royal-footer-brand p { grid-column: 1 / -1; max-width: 300px; margin: 8px 0 0; line-height: 1.5; }
+.royal-footer-links strong { color: var(--ink); text-transform: uppercase; letter-spacing: .15em; font-size: 10px; margin-bottom: 5px; }
+.royal-footer-links a, .royal-footer-links button { width: fit-content; border: 0; padding: 0; background: none; color: var(--muted); font-size: 11px; text-decoration: none; }
+.royal-footer-links a:hover, .royal-footer-links button:hover { color: var(--ink); }
+.royal-footer-bottom { flex: 1 0 100%; display: flex; justify-content: space-between; gap: 12px; padding-top: 14px; margin-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+.royal-ticker { width: 100%; overflow: hidden; margin: 0 0 24px; border-block: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 72%, transparent); }
+.royal-ticker-track { display: flex; width: max-content; animation: royalTicker 34s linear infinite; }
+.royal-ticker-item { display: inline-flex; align-items: center; gap: 9px; min-width: 150px; padding: 14px 25px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.royal-ticker-item::after { content: "•"; margin-left: 15px; color: var(--royal-accent); }
+.royal-ticker-item i { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 8px; background: var(--royal-accent); color: white; font-size: 10px; font-style: normal; font-weight: 800; }
+@keyframes royalTicker { to { transform: translateX(-50%); } }
 .royal-footer-mark { color: var(--gold); font-size: 15px; }
 .royal-footer a { color: var(--ink); font-weight: 700; text-decoration: none; }
 .royal-footer a:hover, .royal-footer a:focus-visible { color: var(--gold); text-decoration: underline; }
@@ -1020,6 +1037,7 @@ body[data-motion="off"] *::after {
     scroll-behavior: auto !important;
   }
 }
+@media (max-width: 700px) { .royal-footer { border-radius: 22px; justify-content: flex-start; } .royal-footer-bottom { display: grid; } .royal-ticker-item { min-width: 135px; padding-inline: 16px; } }
 
 /* Page artwork and saved code workspace */
 .section-art {

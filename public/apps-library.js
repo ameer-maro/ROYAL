@@ -171,7 +171,7 @@ function paintRoyalApps() {
     matches
       .map(
         (a) =>
-          `<article class="app-tile card"><div class="app-icon" aria-hidden="true"><span>${esc(a.name[0])}</span><img src="${royalAppIcon(a.name)}" alt="" loading="lazy" onerror="this.remove()"></div><div><strong>${esc(a.name)}</strong><small>${esc(a.category)}</small></div><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(a.name)}">Open ↗</a><button type="button" data-favorite="${esc(a.name)}" aria-pressed="${favorites.has(a.name)}" aria-label="${favorites.has(a.name) ? "Remove" : "Add"} ${esc(a.name)} ${favorites.has(a.name) ? "from" : "to"} favorites">${favorites.has(a.name) ? "★" : "☆"}</button></article>`,
+          `<article class="app-tile card" data-app-url="${esc(a.url)}" tabindex="0" role="link" aria-label="Open ${esc(a.name)}"><div class="app-icon" aria-hidden="true"><span>${esc(a.name[0])}</span><img src="${royalAppIcon(a.name)}" alt="" loading="lazy" onerror="this.remove()"></div><div><strong>${esc(a.name)}</strong><small>${esc(a.category)}</small></div><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(a.name)}">Open ↗</a><button type="button" data-favorite="${esc(a.name)}" aria-pressed="${favorites.has(a.name)}" aria-label="${favorites.has(a.name) ? "Remove" : "Add"} ${esc(a.name)} ${favorites.has(a.name) ? "from" : "to"} favorites">${favorites.has(a.name) ? "★" : "☆"}</button></article>`,
       )
       .join("") || '<p class="sub">No apps match this search.</p>';
 }
@@ -191,6 +191,8 @@ document.addEventListener("change", (e) => {
   if (e.target.id === "appsCategory") paintRoyalApps();
 });
 document.addEventListener("click", async (e) => {
+  const tile = e.target.closest(".app-tile[data-app-url]");
+  if (tile && !e.target.closest("a,button")) window.open(tile.dataset.appUrl, "_blank", "noopener,noreferrer");
   const button = e.target.closest("[data-favorite]");
   if (!button) return;
   const favorites = royalFavoriteSet(),
@@ -204,4 +206,8 @@ document.addEventListener("click", async (e) => {
   } catch (error) {
     toast(error.message);
   }
+});
+document.addEventListener("keydown", (e) => {
+  const tile = e.target.closest(".app-tile[data-app-url]");
+  if (tile && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); window.open(tile.dataset.appUrl, "_blank", "noopener,noreferrer"); }
 });

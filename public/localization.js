@@ -1023,6 +1023,10 @@ localizeNav = function () {
     const label = button.querySelector("span");
     if (label)
       label.textContent = names[button.dataset.view] || button.dataset.view;
+    button.setAttribute(
+      "aria-label",
+      names[button.dataset.view] || button.dataset.view,
+    );
   });
   localizeRoyal();
 };

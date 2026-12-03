@@ -151,6 +151,12 @@ function localizeNav() {
       span.textContent =
         words[navOrder.indexOf(b.dataset.view)] || names[b.dataset.view];
   });
+  document.querySelectorAll("#nav button[data-view]").forEach((b) => {
+    b.setAttribute(
+      "aria-label",
+      b.querySelector("span")?.textContent || names[b.dataset.view],
+    );
+  });
   document.documentElement.lang = settings.language || "en";
 }
 $('#nav button[data-view="map"]').remove();

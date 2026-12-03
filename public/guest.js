@@ -56,6 +56,8 @@
     user: {id:'guest',username:'Guest',email:'On this device',created:new Date().toISOString(),guest:true},
     request,
     exportData: read,
+    avatarUrl() { return read().avatar || ''; },
+    setAvatar(avatar) { const data = read(); data.avatar = avatar; write(data); },
     imageUrl(id) { return read().gallery.find(g=>g.id===id)?.data || ''; },
   };
 })();

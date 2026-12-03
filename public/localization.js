@@ -678,6 +678,13 @@ Object.assign(uiCopy, {
   'No images found. Try another topic.': ['No se encontraron imágenes. Prueba otro tema.','Aucune image trouvée. Essayez un autre sujet.','لم يُعثر على صور. جرّب موضوعًا آخر.'],
   images: ['imágenes','images','صور'], Saved:['Guardado','Enregistré','تم الحفظ'],
   'Saved to your Gallery': ['Guardado en tu galería','Enregistré dans votre galerie','حُفظ في معرضك'],
+  'Choose a photo up to 20 MB. Royal resizes it for your profile.': ['Elige una foto de hasta 20 MB. Royal la ajusta para tu perfil.','Choisissez une photo de 20 Mo maximum. Royal la redimensionne pour votre profil.','اختر صورة حتى ٢٠ ميغابايت. سيضبطها رويال لملفك الشخصي.'],
+  'Choose a photo for this browser.': ['Elige una foto para este navegador.','Choisissez une photo pour ce navigateur.','اختر صورة لهذا المتصفح.'],
+  'Photo ready. Select Save photo.': ['Foto lista. Pulsa Guardar foto.','Photo prête. Sélectionnez Enregistrer la photo.','الصورة جاهزة. اختر حفظ الصورة.'],
+  'Profile photo saved in this browser.': ['Foto de perfil guardada en este navegador.','Photo de profil enregistrée dans ce navigateur.','حُفظت صورة الملف الشخصي في هذا المتصفح.'],
+  'Profile photo saved to your account.': ['Foto de perfil guardada en tu cuenta.','Photo de profil enregistrée dans votre compte.','حُفظت صورة الملف الشخصي في حسابك.'],
+  'GUEST PROFILE': ['PERFIL DE INVITADO','PROFIL INVITÉ','ملف الضيف'],
+  'Only on this device': ['Solo en este dispositivo','Sur cet appareil uniquement','على هذا الجهاز فقط'],
   "YOUR WORKSPACE": ["TU ESPACIO", "VOTRE ESPACE", "مساحة عملك"],
   "WELCOME TO ROYAL": [
     "BIENVENIDO A ROYAL",

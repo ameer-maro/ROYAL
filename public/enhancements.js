@@ -12,29 +12,41 @@ window.paintRoyalAvatar = function () {
     node.textContent = initial;
     if (user?.hasAvatar) {
       const img = document.createElement("img");
-      img.src = royalPhotoUrl();
       img.alt = "Your profile photo";
-      img.onerror = () => img.remove();
-      node.textContent = "";
-      node.append(img);
+      img.onload = () => { if (node.isConnected) { node.replaceChildren(img); node.classList.add('has-photo'); } };
+      img.onerror = () => { node.textContent = initial; node.classList.remove('has-photo'); };
+      img.src = user.guest ? window.royalGuest.avatarUrl() : royalPhotoUrl();
     }
   }
 };
-const readRoyalPhoto = (file) =>
-  new Promise((resolve, reject) => {
-    if (!file) return resolve(undefined);
-    if (
-      !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
-      file.size > 300000
-    )
-      return reject(
-        Error("Choose a PNG, JPEG, or WebP profile photo under 300 KB"),
-      );
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(Error("Could not read this photo"));
-    reader.readAsDataURL(file);
-  });
+const readRoyalPhoto = async (file) => {
+  if (!file) return undefined;
+  if ((!file.type.startsWith('image/') && !/\.hei[cf]$/i.test(file.name)) || file.size > 20_000_000)
+    throw Error('Choose a photo under 20 MB');
+  const url = URL.createObjectURL(file);
+  let image;
+  try {
+    image = await new Promise((resolve, reject) => {
+      const candidate = new Image();
+      candidate.onload = () => resolve(candidate);
+      candidate.onerror = () => reject(Error('This photo format could not be opened. Try JPG or PNG.'));
+      candidate.src = url;
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 512;
+    const context = canvas.getContext('2d');
+    if (!context) throw Error('Photo processing is unavailable in this browser');
+    const side = Math.min(image.naturalWidth, image.naturalHeight);
+    const x = (image.naturalWidth - side) / 2, y = (image.naturalHeight - side) / 2;
+    context.drawImage(image, x, y, side, side, 0, 0, 512, 512);
+    let result = canvas.toDataURL('image/jpeg', .82);
+    if (result.length > 400000) result = canvas.toDataURL('image/jpeg', .65);
+    if (result.length > 400000) result = canvas.toDataURL('image/jpeg', .48);
+    if (!result.startsWith('data:image/jpeg;base64,') || result.length > 400000)
+      throw Error('Could not prepare this photo. Try another image.');
+    return result;
+  } finally { URL.revokeObjectURL(url); }
+};
 window.royalSelectedPhoto = () =>
   readRoyalPhoto(document.getElementById("authPhoto")?.files?.[0]);
 document.addEventListener("change", async (event) => {
@@ -51,6 +63,22 @@ document.addEventListener("change", async (event) => {
     document.getElementById("authError").textContent = error.message;
   }
 });
+document.addEventListener('change', async event => {
+  if (event.target.id !== 'profilePhoto') return;
+  const preview = document.getElementById('profilePhotoPreview');
+  const status = document.getElementById('photoResult');
+  try {
+    status.textContent = 'Preparing photo…';
+    const data = await readRoyalPhoto(event.target.files[0]);
+    preview.src = data || '';
+    preview.hidden = !data;
+    status.textContent = 'Photo ready. Select Save photo.';
+  } catch (error) {
+    event.target.value = '';
+    preview.hidden = true;
+    status.textContent = error.message;
+  }
+});
 const previousRoyalRender = render;
 render = function () {
   previousRoyalRender();
@@ -58,16 +86,16 @@ render = function () {
     const hero = document.querySelector(".account-hero");
     hero?.insertAdjacentHTML(
       "afterend",
-      '<section class="card panel photo-card"><div><h2>Profile photo</h2><p class="sub">Choose a photo that follows your Royal account.</p></div><form id="profilePhotoForm"><input id="profilePhoto" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose profile photo" required><button class="secondary">Save photo</button></form><p class="notice" id="photoResult" role="status">PNG, JPEG, or WebP · up to 300 KB</p></section>',
+      '<section class="card panel photo-card"><div><h2>Profile photo</h2><p class="sub">Choose a photo that follows your Royal account.</p></div><form id="profilePhotoForm"><input id="profilePhoto" type="file" accept="image/*,.heic,.heif" aria-label="Choose profile photo" required><img id="profilePhotoPreview" class="photo-preview" alt="Selected profile photo preview" hidden><button class="secondary">Save photo</button></form><p class="notice" id="photoResult" role="status">Choose a photo up to 20 MB. Royal resizes it for your profile.</p></section>',
     );
-    window.paintRoyalAvatar();
   }
+  if (view === 'account') window.paintRoyalAvatar();
   if (view === "weather") window.mountRoyalEarth?.();
 };
 document.addEventListener(
   "submit",
   async (event) => {
-    if (event.target.id !== "profilePhotoForm") return;
+    if (!['profilePhotoForm','guestPhotoForm'].includes(event.target.id)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     const status = document.getElementById("photoResult");
@@ -76,10 +104,11 @@ document.addEventListener(
       const avatar = await readRoyalPhoto(
         document.getElementById("profilePhoto").files[0],
       );
-      await api("/api/auth/avatar", "PUT", { avatar });
+      if (user.guest) window.royalGuest.setAvatar(avatar);
+      else await api("/api/auth/avatar", "PUT", { avatar });
       user.hasAvatar = true;
       window.paintRoyalAvatar();
-      status.textContent = "Profile photo saved to your account.";
+      status.textContent = user.guest ? 'Profile photo saved in this browser.' : "Profile photo saved to your account.";
     } catch (error) {
       status.textContent = error.message;
     }

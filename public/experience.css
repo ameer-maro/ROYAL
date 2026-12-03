@@ -266,11 +266,11 @@ main {
 .royal-footer-links a, .royal-footer-links button { width: fit-content; border: 0; padding: 0; background: none; color: var(--muted); font-size: 11px; text-decoration: none; }
 .royal-footer-links a:hover, .royal-footer-links button:hover { color: var(--ink); }
 .royal-footer-bottom { flex: 1 0 100%; display: flex; justify-content: space-between; gap: 12px; padding-top: 14px; margin-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
-.royal-ticker { width: 100%; overflow: hidden; margin: 0 0 24px; border-block: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 72%, transparent); }
+.royal-ticker { width: 100vw; margin: 0 0 24px calc(50% - 50vw); overflow: hidden; border-block: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 72%, transparent); }
 .royal-ticker-track { display: flex; width: max-content; animation: royalTicker 34s linear infinite; }
 .royal-ticker-item { display: inline-flex; align-items: center; gap: 9px; min-width: 150px; padding: 14px 25px; color: var(--muted); font-size: 12px; white-space: nowrap; }
 .royal-ticker-item::after { content: "•"; margin-left: 15px; color: var(--royal-accent); }
-.royal-ticker-item i { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 8px; background: var(--royal-accent); color: white; font-size: 10px; font-style: normal; font-weight: 800; }
+.royal-ticker-item img { display:block; width:22px; height:22px; object-fit:contain; border-radius:5px; }
 @keyframes royalTicker { to { transform: translateX(-50%); } }
 .royal-footer-mark { color: var(--gold); font-size: 15px; }
 .royal-footer a { color: var(--ink); font-weight: 700; text-decoration: none; }
@@ -2371,6 +2371,7 @@ body[data-motion="off"] .news-thumb img {
   box-shadow: none !important;
   filter: drop-shadow(0 0 13px #e7bb5f80) drop-shadow(0 8px 12px #0b274b6b);
 }
+.brand img { width:56px!important; height:56px!important; padding:0!important; object-fit:contain!important; }
 .hero .hero-logo { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 .brand img,.auth-card img,.hero .hero-logo { animation:none !important; transform:none !important; }
 .section-art { background-size:cover; transition:background-position .8s ease,box-shadow .45s ease; }

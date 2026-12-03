@@ -60,6 +60,7 @@ const parseNews = xml => [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0,
   return { title: tag('title'), url: tag('link'), date: tag('pubDate'), description: tag('description').replace(/<[^>]*>/g, '').slice(0, 180), image: safeImage };
 }).filter(item => item.title && /^https:\/\/www\.bbc\.(?:com|co\.uk)\//.test(item.url));
 let newsCache = { at: 0, items: [] };
+const publicPaths = new Set(['/api/news','/api/weather','/api/geocode','/api/search','/api/translate','/api/explore']);
 
 export default async function handler(req, res) {
   try {
@@ -71,8 +72,12 @@ export default async function handler(req, res) {
       await ensureSchema();
       return send(res, 200, { ok: true, database: true });
     }
-    await ensureSchema();
-    if (path === '/api/auth/me') return send(res, 200, { user: await userFor(req) });
+    if (!publicPaths.has(path) && path !== '/api/auth/me') await ensureSchema();
+    if (path === '/api/auth/me') {
+      if (!process.env.ROYAL_DATABASE_URL && !process.env.DATABASE_URL) return send(res, 200, { user: null, database: false });
+      await ensureSchema();
+      return send(res, 200, { user: await userFor(req) });
+    }
     if (path === '/api/auth/register' && method === 'POST') {
       const data = body(req), email = clean(data.email).toLowerCase().slice(0,200), username = clean(data.username).toLowerCase(), password = String(data.password || '');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^[a-z0-9_]{3,24}$/.test(username) || password.length < 10) return send(res, 400, { error: 'Enter a valid email, unique username, and password of at least 10 characters' });
@@ -92,8 +97,8 @@ export default async function handler(req, res) {
       const token=cookieToken(req); if(token) await query('DELETE FROM royal_sessions WHERE token_hash=$1',[tokenHash(token)]);
       res.setHeader('Set-Cookie','royal_session=; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=0');return send(res,200,{ok:true});
     }
-    const user = await userFor(req);
-    if (!user) return send(res,401,{error:'Sign in to Royal'});
+    const user = publicPaths.has(path) ? null : await userFor(req);
+    if (!user && !publicPaths.has(path)) return send(res,401,{error:'Sign in to Royal'});
     if (path === '/api/auth/avatar') {
       if(method==='GET'){
         const rows=await query('SELECT avatar FROM royal_users WHERE id=$1',[user.id]);

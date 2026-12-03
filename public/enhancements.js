@@ -7,7 +7,7 @@ window.paintRoyalAvatar = function () {
     user?.email ||
     "A")[0].toUpperCase();
   for (const node of document.querySelectorAll(
-    ".top .avatar,.account-avatar",
+    ".top-actions .avatar,.account-avatar",
   )) {
     node.textContent = initial;
     if (user?.hasAvatar) {
@@ -54,7 +54,7 @@ document.addEventListener("change", async (event) => {
 const previousRoyalRender = render;
 render = function () {
   previousRoyalRender();
-  if (view === "account") {
+  if (view === "account" && !user?.guest) {
     const hero = document.querySelector(".account-hero");
     hero?.insertAdjacentHTML(
       "afterend",

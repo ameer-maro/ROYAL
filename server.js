@@ -46,6 +46,7 @@ const parseNews = xml => [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0,
   return { title: tag('title'), url: tag('link'), date: tag('pubDate'), description: tag('description').replace(/<[^>]*>/g, '').slice(0, 180), image: safeImage };
 }).filter(item => item.title && /^https:\/\/www\.bbc\.(?:com|co\.uk)\//.test(item.url));
 let newsCache={at:0,items:[]};
+const publicPaths=new Set(['/api/news','/api/weather','/api/geocode','/api/search','/api/translate','/api/explore']);
 const mime = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.ico':'image/x-icon'};
 const server = http.createServer(async (req,res) => {
   try {
@@ -71,7 +72,7 @@ const server = http.createServer(async (req,res) => {
       res.setHeader('set-cookie','royal_session=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0');return json(res,200,{ok:true});
     }
     const user=currentUser(req);
-    if(url.pathname.startsWith('/api/')&&!user)return json(res,401,{error:'Sign in to Royal'});
+    if(url.pathname.startsWith('/api/')&&!user&&!publicPaths.has(url.pathname))return json(res,401,{error:'Sign in to Royal'});
     if(url.pathname==='/api/auth/avatar'){
       if(req.method==='GET'){
         const row=db.prepare('SELECT avatar FROM users WHERE id=?').get(user.id);

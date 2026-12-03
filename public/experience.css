@@ -2334,3 +2334,14 @@ body.dark .card, body[data-theme="midnight"] .card, body[data-theme="aurora"] .c
 @media(max-width:800px) { .top-actions #today { display:none; } .brand small { display:none; } .side { gap:8px !important; padding:8px 12px !important; } .nav-groups button { padding:7px 9px; } }
 @media(min-width:601px) and (max-width:900px) { .side .brand div { display:flex; flex-direction:column; } .side .brand img { width:52px; height:52px; } }
 @media(max-width:500px) { .side { grid-template-columns:auto 1fr auto !important; } .brand strong { font-size:14px; letter-spacing:1px; } .brand img { width:32px; height:32px; } .top-actions .avatar { display:none; } #themeToggle { min-width:32px; min-height:32px; } .nav-groups { justify-content:center; } .nav-groups button { padding:6px; font-size:10px; } .explore-intro > span { display:none; } .explore-topics { max-height:100px; } }
+.quick-language-label select { min-width:50px; border:1px solid #ffffff9c; border-radius:999px; padding:8px 10px; background:color-mix(in srgb,var(--surface) 75%,transparent); color:var(--ink); font-weight:700; backdrop-filter:blur(16px); cursor:pointer; }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+.guest-entry { display:grid; gap:8px; margin-top:22px; padding-top:18px; border-top:1px solid var(--line); text-align:center; }
+.guest-entry small { color:var(--muted); }
+.guest-entry .secondary { border-radius:14px; padding:12px; }
+.hero,.section-art,.explore-intro { position:relative; overflow:hidden; }
+.wallpaper-touch { position:absolute; z-index:1; left:50%; top:50%; width:220px; height:220px; transform:translate(-50%,-50%) scale(.6); border-radius:50%; pointer-events:none; opacity:0; background:radial-gradient(circle,#ffffffb5 0%,#9bd8ff89 15%,#64baff39 37%,transparent 68%); mix-blend-mode:screen; filter:blur(3px); transition:opacity .4s,transform .45s; }
+.wallpaper-touch.active { opacity:.8; transform:translate(-50%,-50%) scale(1); }
+body[data-motion="off"] .wallpaper-touch { display:none; }
+@media(prefers-reduced-motion:reduce) { .wallpaper-touch { display:none; } }
+@media(max-width:500px) { .quick-language-label select { min-width:42px; padding:6px 5px; font-size:11px; } .top-actions { gap:4px; } }

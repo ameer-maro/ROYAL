@@ -196,8 +196,9 @@ document.querySelector(".brand strong").textContent = "ROYAL";
 function authScreen() {
   document.body.classList.add("auth-mode");
   $("#content").innerHTML =
-    `<div class="auth-screen"><div class="auth-card card"><img src="/royal-logo.png" alt="Royal crowned R logo" width="62"><div class="eyebrow">ROYAL WORKSPACE</div><h1>Welcome to Royal</h1><p class="sub">Your plans, notes, and memories in one place.</p><div class="auth-tabs"><button id="showLogin" class="secondary">Sign in</button><button id="showRegister" class="secondary">Create account</button></div><form id="authForm"><input type="hidden" id="authMode" value="login"><label id="usernameLabel">Unique username<input id="authUsername" pattern="[a-zA-Z0-9_]{3,24}" minlength="3" maxlength="24" autocomplete="username" placeholder="your_name"></label><label id="authPhotoLabel" hidden>Profile photo (optional)<input id="authPhoto" type="file" accept="image/png,image/jpeg,image/webp"><small>PNG, JPEG, or WebP · up to 300 KB</small><img id="authPhotoPreview" class="photo-preview" alt="" hidden></label><label>Email or username<input id="authEmail" required autocomplete="username"></label><label>Password<input id="authPassword" type="password" required minlength="10" autocomplete="current-password"></label><button class="primary" id="authSubmit">Sign in</button></form><p id="authError" role="alert"></p></div></div>`;
+    `<div class="auth-screen"><div class="auth-card card"><img src="/royal-logo.png" alt="Royal crowned R logo" width="62"><div class="eyebrow">ROYAL WORKSPACE</div><h1>Welcome to Royal</h1><p class="sub">Your plans, notes, and memories in one place.</p><div class="auth-tabs"><button id="showLogin" class="secondary">Sign in</button><button id="showRegister" class="secondary">Create account</button></div><form id="authForm"><input type="hidden" id="authMode" value="login"><label id="usernameLabel">Unique username<input id="authUsername" pattern="[a-zA-Z0-9_]{3,24}" minlength="3" maxlength="24" autocomplete="username" placeholder="your_name"></label><label id="authPhotoLabel" hidden>Profile photo (optional)<input id="authPhoto" type="file" accept="image/png,image/jpeg,image/webp"><small>PNG, JPEG, or WebP · up to 300 KB</small><img id="authPhotoPreview" class="photo-preview" alt="" hidden></label><label>Email or username<input id="authEmail" required autocomplete="username"></label><label>Password<input id="authPassword" type="password" required minlength="10" autocomplete="current-password"></label><button class="primary" id="authSubmit">Sign in</button></form><p id="authError" role="alert"></p><div class="guest-entry"><span>Just looking around?</span><button type="button" class="secondary" id="enterGuest">Continue as guest →</button><small>Guest work is saved only in this browser. Download it before clearing browser data.</small></div></div></div>`;
   setAuthMode("login");
+  window.localizeRoyal?.();
 }
 function setAuthMode(mode) {
   $("#authMode").value = mode;
@@ -221,6 +222,9 @@ const kindOf = {
   projects: "project",
 };
 const api = async (url, method = "GET", body) => {
+  if (window.royalGuest?.active && !url.startsWith('/api/auth/')) {
+    if (/^\/api\/(items|settings|gallery)(?:\/|$)/.test(url)) return window.royalGuest.request(url, method, body);
+  }
   if (url === "/api/auth/register")
     body = { ...body, username: $("#authUsername")?.value };
   const r = await fetch(url, {
@@ -271,10 +275,11 @@ function applyTheme() {
   );
   $("#themeToggle").title =
     `Theme: ${selected}. Open Settings to choose a theme.`;
+  if ($('#quickLanguage')) $('#quickLanguage').value = settings.language || 'en';
 }
 systemTheme.addEventListener("change", applyTheme);
 async function load() {
-  const auth = await api("/api/auth/me");
+  const auth = window.royalGuest.active ? {user:window.royalGuest.user} : await api("/api/auth/me");
   user = auth.user;
   if (!user) return authScreen();
   document.body.classList.remove("auth-mode");
@@ -306,7 +311,8 @@ function header(title, sub, button) {
 function itemHTML(i) {
   const note = i.kind === "note" ? window.royalNoteDrawing?.parse(i.body) : null;
   const details = note ? note.text : i.body;
-  const drawing = note?.drawingId && /^[a-f0-9-]{36}$/.test(note.drawingId) ? `<img class="note-preview" src="/api/gallery/${note.drawingId}/image" alt="Drawing in ${esc(i.title)}" loading="lazy">` : "";
+  const drawingUrl = user?.guest ? window.royalGuest.imageUrl(note?.drawingId) : `/api/gallery/${note?.drawingId}/image`;
+  const drawing = note?.drawingId && /^[a-f0-9-]{36}$/.test(note.drawingId) ? `<img class="note-preview" src="${esc(drawingUrl)}" alt="Drawing in ${esc(i.title)}" loading="lazy">` : "";
   return `<div class="item"><input class="check" type="checkbox" data-check="${i.id}" ${i.status === "done" ? "checked" : ""} aria-label="Complete ${esc(i.title)}"><div class="grow"><strong style="${i.status === "done" ? "text-decoration:line-through;opacity:.6" : ""}">${esc(i.title)}</strong>${details ? `<p>${esc(details)}</p>` : ""}${drawing}<small>${i.due ? niceDate(i.due) + " · " : ""}${i.kind.toUpperCase()}</small></div><div class="item-actions"><button data-edit="${i.id}" title="Edit">✎</button><button data-delete="${i.id}" title="Delete">✕</button></div></div>`;
 }
 function listHTML(arr, empty = "Nothing here yet. Add your first item.") {
@@ -416,10 +422,11 @@ function settingsView() {
     "system";
   return `<div class="page settings-page">${header("Settings", "Shape Royal around your day.")}
     <div class="settings-intro card"><span class="settings-intro-mark">✦</span><div><div class="eyebrow">MAKE IT YOURS</div><h2>Your space, your atmosphere.</h2><p>Choose a look, set your pace, and make every detail feel right.</p></div></div>
-    <div class="settings-grid"><section class="card panel"><h2>Appearance</h2><p class="sub">Your theme follows you across devices.</p><label>Display name<input id="settingName" value="${esc(settings.name || "")}" placeholder="What should Royal call you?"></label><label class="theme-select-label">Theme<select id="settingTheme">${themes.map(([value, label]) => `<option value="${value}" ${current === value ? "selected" : ""}>${label}</option>`).join("")}</select></label><div class="theme-grid" role="group" aria-label="Choose theme">${themes.map(([value, label, description]) => `<button type="button" class="theme-choice ${current === value ? "selected" : ""}" data-theme-choice="${value}" aria-pressed="${current === value}"><span class="theme-swatch theme-swatch-${value}"></span><strong>${label}</strong><small>${description}</small></button>`).join("")}</div></section>
+    <div class="settings-grid"><section class="card panel"><h2>Appearance</h2><p class="sub">${user?.guest ? 'Your theme is saved in this browser.' : 'Your theme follows you across devices.'}</p><label>Display name<input id="settingName" value="${esc(settings.name || "")}" placeholder="What should Royal call you?"></label><label class="theme-select-label">Theme<select id="settingTheme">${themes.map(([value, label]) => `<option value="${value}" ${current === value ? "selected" : ""}>${label}</option>`).join("")}</select></label><div class="theme-grid" role="group" aria-label="Choose theme">${themes.map(([value, label, description]) => `<button type="button" class="theme-choice ${current === value ? "selected" : ""}" data-theme-choice="${value}" aria-pressed="${current === value}"><span class="theme-swatch theme-swatch-${value}"></span><strong>${label}</strong><small>${description}</small></button>`).join("")}</div></section>
     <section class="card panel"><h2>Comfort & language</h2><p class="sub">Tune the rhythm and readability.</p><label>Motion<select id="settingMotion"><option value="full" ${settings.motion !== "calm" && settings.motion !== "off" ? "selected" : ""}>Expressive</option><option value="calm" ${settings.motion === "calm" ? "selected" : ""}>Calm</option><option value="off" ${settings.motion === "off" ? "selected" : ""}>Still</option></select></label><label>Text size<select id="settingTypeScale"><option value="standard" ${settings.typeScale !== "large" ? "selected" : ""}>Standard</option><option value="large" ${settings.typeScale === "large" ? "selected" : ""}>Larger</option></select></label><label>Interface language<select id="settingLanguage"><option value="en" ${settings.language === "en" || !settings.language ? "selected" : ""}>English</option><option value="es" ${settings.language === "es" ? "selected" : ""}>Español</option><option value="fr" ${settings.language === "fr" ? "selected" : ""}>Français</option><option value="ar" ${settings.language === "ar" ? "selected" : ""}>العربية</option></select></label><label>Default city<input id="settingCity" value="${esc(settings.city || "New York")}" placeholder="City for weather and map"></label><p class="notice">Royal’s interface is available in four languages. Your own notes and external results keep their original language.</p></section></div><div class="settings-actions"><button class="primary" id="saveSettings">Save preferences</button><span id="settingsSaveStatus" role="status"></span></div><section class="card panel data-panel"><h2>Your data</h2><p class="sub">Download your tasks, notes, events, projects, goals, and preferences.</p><button class="secondary" id="exportData">Download JSON</button></section></div>`;
 }
 function accountView() {
+  if (user?.guest) return `<div class="page">${header('Guest workspace','Your work is saved in this browser only.')}<section class="card panel"><h2>You are exploring as a guest</h2><p class="sub">Tasks, notes, drawings, gallery images and preferences stay on this device. They do not sync with an account.</p><div class="quick"><button id="guestSignIn"><b>♙</b>Sign in or create an account<br><small>Use Royal on more devices</small></button><button id="exportData"><b>⇩</b>Download guest data<br><small>Keep a copy of your work</small></button></div></section></div>`;
   const counts = {
     tasks: items.filter((i) => i.kind === "task").length,
     notes: items.filter((i) => i.kind === "note").length,
@@ -456,7 +463,7 @@ function render() {
     );
     loadNews();
   }
-  if (view === "account") {
+  if (view === "account" && !user?.guest) {
     c.querySelector(".page").insertAdjacentHTML(
       "beforeend",
       `<section class="card panel profile-card"><h2>Profile</h2><p class="sub">Choose a unique username for your Royal account.</p><form id="usernameForm"><label>Username<input id="profileUsername" required pattern="[a-zA-Z0-9_]{3,24}" maxlength="24" value="${esc(user.username || "")}"></label><button class="primary">Save username</button></form><p id="usernameResult" role="status"></p></section>`,
@@ -524,7 +531,7 @@ async function loadGallery() {
     ? gallery
         .map(
           (g) =>
-            `<figure><img src="/api/gallery/${g.id}/image" alt="${esc(g.name)}"><figcaption>${esc(g.name)} <button type="button" data-photo-delete="${g.id}" aria-label="Delete ${esc(g.name)}">✕</button></figcaption>${g.source ? `<a class="gallery-source" href="${esc(g.source)}" target="_blank" rel="noopener noreferrer">Creator & license ↗</a>` : ''}<div class="gallery-download"><select aria-label="Download format" data-photo-format="${g.id}"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="webp">WebP</option></select><button type="button" class="secondary" data-photo-download="${g.id}">Download</button></div></figure>`,
+            `<figure><img src="${user?.guest ? esc(window.royalGuest.imageUrl(g.id)) : `/api/gallery/${g.id}/image`}" alt="${esc(g.name)}"><figcaption>${esc(g.name)} <button type="button" data-photo-delete="${g.id}" aria-label="Delete ${esc(g.name)}">✕</button></figcaption>${g.source ? `<a class="gallery-source" href="${esc(g.source)}" target="_blank" rel="noopener noreferrer">Creator & license ↗</a>` : ''}<div class="gallery-download"><select aria-label="Download format" data-photo-format="${g.id}"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="webp">WebP</option></select><button type="button" class="secondary" data-photo-download="${g.id}">Download</button></div></figure>`,
         )
         .join("")
     : '<p class="sub">No images yet. Add your first one above.</p>';
@@ -563,6 +570,8 @@ async function showMap(place) {
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("button");
   if (!b) return;
+  if (b.id === 'enterGuest') { window.royalGuest.enter(); await load(); return; }
+  if (b.id === 'guestSignIn') { window.royalGuest.leave(); user = null; authScreen(); return; }
   try {
     if (b.dataset.themeChoice) {
       $("#settingTheme").value = b.dataset.themeChoice;
@@ -630,10 +639,10 @@ document.addEventListener("click", async (e) => {
       applyTheme();
       localizeNav();
       toast("Settings saved");
-      $("#settingsSaveStatus").textContent = "Saved across your devices.";
+      $("#settingsSaveStatus").textContent = user?.guest ? "Saved in this browser." : "Saved across your devices.";
     }
     if (b.id === "exportData") {
-      const blob = new Blob([JSON.stringify({ items, settings }, null, 2)], {
+      const blob = new Blob([JSON.stringify(user?.guest ? window.royalGuest.exportData() : { items, settings }, null, 2)], {
           type: "application/json",
         }),
         a = document.createElement("a");
@@ -764,9 +773,8 @@ $("#today").textContent = new Date().toLocaleDateString(undefined, {
   day: "numeric",
 });
 load().catch((e) => {
-  document.body.classList.add("auth-mode");
-  $("#content").innerHTML =
-    `<div class="auth-screen"><div class="auth-card card"><img src="/royal-logo.png" alt="Royal crowned R logo" width="62"><h1>Royal is temporarily unavailable</h1><p class="sub">${esc(e.message)}. Please try again shortly.</p><button class="primary" id="retryLoad">Try again</button></div></div>`;
+  authScreen();
+  $('#authError').textContent = e.message;
 });
 document.addEventListener(
   "click",
@@ -817,6 +825,7 @@ document.addEventListener(
           },
         );
         user = result.user;
+        window.royalGuest.leave();
         await load();
       } catch (error) {
         $("#authError").textContent = error.message;
@@ -909,6 +918,13 @@ runCode = function () {
   out.append(frame);
 };
 document.addEventListener("change", (e) => {
+  if (e.target.id === 'quickLanguage') {
+    settings.language = e.target.value;
+    api('/api/settings','PUT',{language:settings.language}).then(() => {
+      render(); localizeNav();
+      toast(window.royalLabel?.('Language updated') || 'Language updated');
+    }).catch(error => toast(error.message));
+  }
   if (e.target.id === "codeLanguage") {
     $("#codeText").value =
       e.target.value === "html"
@@ -927,7 +943,7 @@ document.addEventListener(
       format = document.querySelector(`[data-photo-format="${id}"]`).value;
     try {
       const source = new Image();
-      source.src = `/api/gallery/${id}/image`;
+      source.src = user?.guest ? window.royalGuest.imageUrl(id) : `/api/gallery/${id}/image`;
       await source.decode();
       const canvas = document.createElement("canvas");
       canvas.width = source.naturalWidth;

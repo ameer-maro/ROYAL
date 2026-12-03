@@ -36,6 +36,10 @@ ROYAL brings everyday productivity and useful internet tools together in a singl
 
 The visual experience uses responsive glass surfaces, moving clouds, glowing stars, a draggable 3D Earth, animated details and seven appearance choices. Desktop, tablet and mobile layouts are supported. Motion can be expressive, calm or still, and follows the device's reduced-motion preference.
 
+The sky and section artwork respond to mouse, touch and pen movement with a soft glow. A language switch in the top bar changes the interface between English, Spanish, French and Arabic; Arabic uses right-to-left layout.
+
+Visitors can continue as a guest without signing in. Guest tasks, notes, drawings, gallery images and preferences are stored in that browser and can be downloaded as JSON. Public news, weather, research, translation and Explore remain available without an account. Guest work is separate from signed-in account data and does not sync across devices.
+
 ## Product mind map
 
 ```mermaid

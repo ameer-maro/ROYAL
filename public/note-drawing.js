@@ -67,7 +67,7 @@
     const img = new Image();
     img.onload = () => { if (drawingId !== id) return; ctx.drawImage(img, 0, 0, canvas.width, canvas.height); ready = true; };
     img.onerror = () => { ready = true; toast('Could not load this drawing'); };
-    img.src = `/api/gallery/${id}/image`;
+    img.src = user?.guest ? window.royalGuest.imageUrl(id) : `/api/gallery/${id}/image`;
   }
   async function save(text, title) {
     if (!ready) throw new Error('Wait for the drawing to load');

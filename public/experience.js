@@ -82,12 +82,17 @@ let timerInterval = null;
 const oraclePanel = document.getElementById("oraclePanel");
 const oracleLauncher = document.getElementById("oracleLauncher");
 function showFact() {
-  document.getElementById("oracleFact").textContent = royalFacts[factIndex];
+  const localized =
+    royalFactTranslations[settings.language]?.[factIndex] ||
+    royalFacts[factIndex];
+  const label = document.getElementById("oracleFact");
+  if (label.textContent !== localized) label.textContent = localized;
   document.getElementById("oracleFactNumber").textContent = String(
     factIndex + 1,
   ).padStart(2, "0");
   sessionStorage.setItem("royalFactIndex", String(factIndex));
 }
+window.showRoyalFact = showFact;
 function setOracleOpen(open) {
   oraclePanel.hidden = !open;
   oracleLauncher.setAttribute("aria-expanded", String(open));

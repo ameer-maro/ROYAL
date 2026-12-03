@@ -22,6 +22,8 @@ A personal workspace for planning, creating, exploring and staying informed.
 
 [Dashboard preview](docs/images/dashboard.png) · [Royal Oracle preview](docs/images/oracle.png) · [Themes preview](docs/images/settings.png)
 
+[Saved code preview](docs/images/code-studio.png) · [Translator preview](docs/images/translator.png)
+
 </div>
 
 ---
@@ -64,7 +66,7 @@ mindmap
     Personalization
       Seven themes
       Motion and text size
-      Navigation language
+      Interface language
       Default city
       Data export
     Royal Oracle
@@ -89,10 +91,10 @@ mindmap
 | Translation | MyMemory translation across 30 languages | Explore multilingual text |
 | Research | Wikipedia summaries, source links and available images | Find starting points for learning |
 | News | BBC World headlines with brief caching | Stay informed |
-| Code studio | JavaScript and HTML/CSS browser runner | Experiment with web code |
+| Code studio | JavaScript and HTML/CSS browser runner, account-owned saved projects, and file downloads | Experiment and continue work later |
 | Account | Registration, unique usernames, login and password changes | Separate personal workspaces |
 | Royal Oracle | 50 curated facts, focus timer, next-task suggestions and quick navigation | Keep useful tools one tap away |
-| Settings | Seven themes, motion and text size controls, city, navigation language and JSON export | Customize the experience |
+| Settings | Seven themes, motion and text size controls, city, four interface languages and JSON export | Customize the experience |
 
 ### Workspace: organize and plan
 
@@ -102,9 +104,11 @@ Tasks, notes, projects, goals and calendar events are stored per account. The Wo
 
 Weather uses Open-Meteo; maps use OpenStreetMap. Translation uses MyMemory, research uses Wikipedia, and Home news uses BBC RSS. These are external services, so availability and response quality depend on their providers.
 
-The code studio is a browser-based JavaScript and HTML/CSS experiment space, not a general-purpose compiler or server-side execution environment.
+The code studio is a browser-based JavaScript and HTML/CSS experiment space, not a general-purpose compiler or server-side execution environment. Users can save, reopen, update, delete and download source files. Saved projects use the same account-owned database as tasks and notes.
 
-Royal Oracle opens from the corner of the workspace. Royal Toggle cycles through 50 curated facts, while Focus offers a 25-minute timer and suggests an open task. Quick jump opens common sections; Ctrl/⌘+K opens it directly. Oracle works without an AI service and does not claim to generate AI responses.
+Each main section has an illustrated quote banner. Translator uses a collage of letters from several writing systems, while Weather & GPS uses a map-style grid.
+
+Royal Oracle opens from the corner of the workspace. Royal Toggle cycles through 50 curated facts in all four interface languages, while Focus offers a 25-minute timer and suggests an open task. Quick jump opens common sections; Ctrl/⌘+K opens it directly. Oracle works without an AI service and does not claim to generate AI responses.
 
 ### Account: make it yours
 
@@ -117,12 +121,12 @@ ROYAL supports email registration, unique usernames, sign-in by email or usernam
 | Appearance | Automatic, Sky, Midnight, Aurora, Rose, Sand or Graphite |
 | Motion | Expressive, calm or still; reduced-motion system preference is respected |
 | Text size | Standard or larger |
-| Navigation language | English, Spanish, French or Arabic |
+| Interface language | English, Spanish, French or Arabic across navigation, pages, controls and quotes |
 | Default city | Preferred weather location |
 | Display name | Personal profile identity |
 | Export | JSON data export |
 
-Navigation translation does not currently translate the entire interface.
+User-written content and results from external providers stay in their original language.
 
 ## User journey
 
@@ -260,6 +264,10 @@ ROYAL/
 │   ├── style.css        # Base responsive interface
 │   ├── experience.css   # Themes, motion and Oracle styles
 │   ├── experience.js    # Royal Oracle and curated facts
+│   ├── studio.js        # Account-owned code projects
+│   ├── section-art.js   # Illustrated quote banners
+│   ├── localization.js  # English, Spanish, French and Arabic UI
+│   ├── facts-localized.js # Royal Oracle facts in four languages
 │   ├── royal-logo.webp  # Crowned R used across the site
 │   └── logo.svg         # Previous logo (retained for reference)
 ├── api/
@@ -280,7 +288,7 @@ ROYAL/
 - Gallery uploads are limited to 600 KB per image.
 - The code runner supports JavaScript and HTML/CSS only.
 - External providers can have downtime, rate limits or incomplete results.
-- Navigation translation is limited to four languages; other interface text is currently English.
+- Interface translation covers four languages; user content and external provider results keep their original language.
 - Cloud preview access is restricted to the owner.
 - README animations depend on GitHub's SVG rendering and external image service availability.
 

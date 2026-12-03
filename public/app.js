@@ -266,9 +266,10 @@ async function load() {
   user = auth.user;
   if (!user) return authScreen();
   document.body.classList.remove("auth-mode");
-  [items, settings] = await Promise.all([
+  [items, settings, gallery] = await Promise.all([
     api("/api/items"),
     api("/api/settings"),
+    api("/api/gallery"),
   ]);
   applyTheme();
   document.querySelector(".avatar").textContent = (user.username ||
@@ -305,7 +306,7 @@ function home() {
     events = items
       .filter((i) => i.kind === "event" && i.status === "open")
       .sort((a, b) => a.due.localeCompare(b.due));
-  return `<div class="page"><section class="hero"><div><div class="eyebrow">WELCOME TO ROYAL</div><h1>Everything in its place.<br>Every day with purpose.</h1><p>Plan your days, keep your ideas, and move your work forward.</p><button class="primary" data-add="task">+ Plan something</button></div><img class="mark hero-logo" src="/royal-logo.webp" alt="" aria-hidden="true"></section><div class="stats"><div class="card stat"><small>Open tasks</small><strong>${open.length}</strong><em>Keep moving</em></div><div class="card stat"><small>Projects</small><strong>${items.filter((i) => i.kind === "project").length}</strong><em>In your workspace</em></div><div class="card stat"><small>Goals</small><strong>${items.filter((i) => i.kind === "goal").length}</strong><em>What matters</em></div><div class="card stat"><small>Events</small><strong>${events.length}</strong><em>On your calendar</em></div></div><div class="grid2"><div class="card panel"><div class="panel-head"><h2>What’s next</h2><button class="link" data-view="tasks">View all</button></div>${listHTML(open.slice(0, 5), "No open tasks. Add one when you are ready.")}</div><div class="card panel"><div class="panel-head"><h2>Upcoming events</h2><button class="link" data-view="events">Calendar</button></div>${listHTML(events.slice(0, 4), "No events scheduled yet.")}</div></div><div class="card panel" style="margin-top:20px"><div class="panel-head"><h2>Quick access</h2></div><div class="quick"><button data-add="note"><b>▤</b>New note<br><small>Capture a thought</small></button><button data-add="goal"><b>◇</b>New goal<br><small>Set a direction</small></button><button data-view="weather"><b>☀</b>Weather & GPS<br><small>See local conditions</small></button></div></div></div>`;
+  return `<div class="page"><section class="hero"><div><div class="eyebrow">WELCOME TO ROYAL</div><h1>Everything in its place.<br>Every day with purpose.</h1><p>Plan your days, keep your ideas, and move your work forward.</p><button class="primary" data-add="task">+ Plan something</button><p class="hero-quote">“Small steps create great things.”</p></div><img class="mark hero-logo" src="/royal-logo.webp" alt="" aria-hidden="true"></section><div class="stats"><div class="card stat"><small>Open tasks</small><strong>${open.length}</strong><em>Keep moving</em></div><div class="card stat"><small>Projects</small><strong>${items.filter((i) => i.kind === "project").length}</strong><em>In your workspace</em></div><div class="card stat"><small>Goals</small><strong>${items.filter((i) => i.kind === "goal").length}</strong><em>What matters</em></div><div class="card stat"><small>Events</small><strong>${events.length}</strong><em>On your calendar</em></div></div><div class="grid2"><div class="card panel"><div class="panel-head"><h2>What’s next</h2><button class="link" data-view="tasks">View all</button></div>${listHTML(open.slice(0, 5), "No open tasks. Add one when you are ready.")}</div><div class="card panel"><div class="panel-head"><h2>Upcoming events</h2><button class="link" data-view="events">Calendar</button></div>${listHTML(events.slice(0, 4), "No events scheduled yet.")}</div></div><div class="card panel" style="margin-top:20px"><div class="panel-head"><h2>Quick access</h2></div><div class="quick"><button data-add="note"><b>▤</b>New note<br><small>Capture a thought</small></button><button data-add="goal"><b>◇</b>New goal<br><small>Set a direction</small></button><button data-view="weather"><b>☀</b>Weather & GPS<br><small>See local conditions</small></button></div></div></div>`;
 }
 function collection(v) {
   const k = kindOf[v],
@@ -342,7 +343,13 @@ function calendar(events) {
       );
     cells += `<div class="day ${d < 1 ? "muted" : ""} ${d === now.getDate() ? "today" : ""}"><b>${d > 0 ? d : ""}</b>${dayEvents.map((e) => `<span class="dot">${esc(e.title)}</span>`).join("")}</div>`;
   }
-  return `<div class="card panel"><div class="panel-head"><h2>${now.toLocaleString(undefined, { month: "long", year: "numeric" })}</h2><span class="sub">${events.length} events</span></div><div class="calendar">${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => `<div class="sub">${d}</div>`).join("")}${cells}</div></div>`;
+  const language = settings.language || "en";
+  const weekdays = Array.from({ length: 7 }, (_, day) =>
+    new Intl.DateTimeFormat(language, { weekday: "short" }).format(
+      new Date(2023, 0, 1 + day),
+    ),
+  );
+  return `<div class="card panel"><div class="panel-head"><h2>${now.toLocaleString(language, { month: "long", year: "numeric" })}</h2><span class="sub">${events.length} ${events.length === 1 ? "event" : "events"}</span></div><div class="calendar">${weekdays.map((d) => `<div class="sub">${d}</div>`).join("")}${cells}</div></div>`;
 }
 function toolsView(v) {
   let body = "";
@@ -397,7 +404,7 @@ function settingsView() {
   return `<div class="page settings-page">${header("Settings", "Shape Royal around your day.")}
     <div class="settings-intro card"><span class="settings-intro-mark">✦</span><div><div class="eyebrow">MAKE IT YOURS</div><h2>Your space, your atmosphere.</h2><p>Choose a look, set your pace, and make every detail feel right.</p></div></div>
     <div class="settings-grid"><section class="card panel"><h2>Appearance</h2><p class="sub">Your theme follows you across devices.</p><label>Display name<input id="settingName" value="${esc(settings.name || "")}" placeholder="What should Royal call you?"></label><label class="theme-select-label">Theme<select id="settingTheme">${themes.map(([value, label]) => `<option value="${value}" ${current === value ? "selected" : ""}>${label}</option>`).join("")}</select></label><div class="theme-grid" role="group" aria-label="Choose theme">${themes.map(([value, label, description]) => `<button type="button" class="theme-choice ${current === value ? "selected" : ""}" data-theme-choice="${value}" aria-pressed="${current === value}"><span class="theme-swatch theme-swatch-${value}"></span><strong>${label}</strong><small>${description}</small></button>`).join("")}</div></section>
-    <section class="card panel"><h2>Comfort & language</h2><p class="sub">Tune the rhythm and readability.</p><label>Motion<select id="settingMotion"><option value="full" ${settings.motion !== "calm" && settings.motion !== "off" ? "selected" : ""}>Expressive</option><option value="calm" ${settings.motion === "calm" ? "selected" : ""}>Calm</option><option value="off" ${settings.motion === "off" ? "selected" : ""}>Still</option></select></label><label>Text size<select id="settingTypeScale"><option value="standard" ${settings.typeScale !== "large" ? "selected" : ""}>Standard</option><option value="large" ${settings.typeScale === "large" ? "selected" : ""}>Larger</option></select></label><label>Navigation language<select id="settingLanguage"><option value="en" ${settings.language === "en" || !settings.language ? "selected" : ""}>English</option><option value="es" ${settings.language === "es" ? "selected" : ""}>Español</option><option value="fr" ${settings.language === "fr" ? "selected" : ""}>Français</option><option value="ar" ${settings.language === "ar" ? "selected" : ""}>العربية</option></select></label><label>Default city<input id="settingCity" value="${esc(settings.city || "New York")}" placeholder="City for weather and map"></label><p class="notice">Navigation labels are available in four languages. The main content remains in English.</p></section></div><div class="settings-actions"><button class="primary" id="saveSettings">Save preferences</button><span id="settingsSaveStatus" role="status"></span></div><section class="card panel data-panel"><h2>Your data</h2><p class="sub">Download your tasks, notes, events, projects, goals, and preferences.</p><button class="secondary" id="exportData">Download JSON</button></section></div>`;
+    <section class="card panel"><h2>Comfort & language</h2><p class="sub">Tune the rhythm and readability.</p><label>Motion<select id="settingMotion"><option value="full" ${settings.motion !== "calm" && settings.motion !== "off" ? "selected" : ""}>Expressive</option><option value="calm" ${settings.motion === "calm" ? "selected" : ""}>Calm</option><option value="off" ${settings.motion === "off" ? "selected" : ""}>Still</option></select></label><label>Text size<select id="settingTypeScale"><option value="standard" ${settings.typeScale !== "large" ? "selected" : ""}>Standard</option><option value="large" ${settings.typeScale === "large" ? "selected" : ""}>Larger</option></select></label><label>Interface language<select id="settingLanguage"><option value="en" ${settings.language === "en" || !settings.language ? "selected" : ""}>English</option><option value="es" ${settings.language === "es" ? "selected" : ""}>Español</option><option value="fr" ${settings.language === "fr" ? "selected" : ""}>Français</option><option value="ar" ${settings.language === "ar" ? "selected" : ""}>العربية</option></select></label><label>Default city<input id="settingCity" value="${esc(settings.city || "New York")}" placeholder="City for weather and map"></label><p class="notice">Royal’s interface is available in four languages. Your own notes and external results keep their original language.</p></section></div><div class="settings-actions"><button class="primary" id="saveSettings">Save preferences</button><span id="settingsSaveStatus" role="status"></span></div><section class="card panel data-panel"><h2>Your data</h2><p class="sub">Download your tasks, notes, events, projects, goals, and preferences.</p><button class="secondary" id="exportData">Download JSON</button></section></div>`;
 }
 function accountView() {
   const counts = {
@@ -406,7 +413,7 @@ function accountView() {
     projects: items.filter((i) => i.kind === "project").length,
     goals: items.filter((i) => i.kind === "goal").length,
   };
-  return `<div class="page">${header("Your account", "Manage your identity and keep your workspace secure.")}<section class="account-hero card"><div class="account-avatar">${esc((settings.name || user.email)[0].toUpperCase())}</div><div><div class="eyebrow">ROYAL MEMBER</div><h2>${esc(settings.name || "Your account")}</h2><p>${esc(user.email)}</p><small>Member since ${new Date(user.created).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}</small></div></section><div class="account-stats">${Object.entries(
+  return `<div class="page">${header("Your account", "Manage your identity and keep your workspace secure.")}<section class="account-hero card"><div class="account-avatar">${esc((settings.name || user.email)[0].toUpperCase())}</div><div><div class="eyebrow">ROYAL MEMBER</div><h2>${esc(settings.name || window.royalLabel?.("Your account") || "Your account")}</h2><p>${esc(user.email)}</p><small>Member since ${new Date(user.created).toLocaleDateString(settings.language || "en", { year: "numeric", month: "long", day: "numeric" })}</small></div></section><div class="account-stats">${Object.entries(
     counts,
   )
     .map(
@@ -443,6 +450,10 @@ function render() {
     );
     c.querySelector(".account-hero .eyebrow").textContent =
       "@" + (user.username || "member");
+    c.querySelector(".page").insertAdjacentHTML(
+      "beforeend",
+      `<section class="card panel account-data-panel"><div class="panel-head"><h2>Stored in your account</h2><span class="sub">Private to ${esc(user.username || user.email)}</span></div><div class="account-data-grid"><div><strong>${items.filter((item) => item.kind === "task").length}</strong><span>Tasks</span></div><div><strong>${items.filter((item) => item.kind === "note").length}</strong><span>Notes</span></div><div><strong>${items.filter((item) => item.kind === "event").length}</strong><span>Events</span></div><div><strong>${items.filter((item) => item.kind === "project").length}</strong><span>Projects</span></div><div><strong>${items.filter((item) => item.kind === "goal").length}</strong><span>Goals</span></div><div><strong>${items.filter((item) => item.kind === "snippet").length}</strong><span>Code projects</span></div><div><strong>${gallery.length}</strong><span>Gallery images</span></div></div><p class="notice">Your workspace, saved code, gallery, and preferences are linked to your account. Sign in on another device to find them again.</p></section>`,
+    );
   }
   if (view === "weather") {
     showWeather(settings.city || "New York");
@@ -459,7 +470,7 @@ async function loadNews() {
       ? result.items
           .map(
             (n) =>
-              `<a class="news-item" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer"><strong>${esc(n.title)}</strong><small>${esc(n.date ? new Date(n.date).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "BBC News")}</small></a>`,
+              `<a class="news-item" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer"><strong>${esc(n.title)}</strong><small>${esc(n.date ? new Date(n.date).toLocaleDateString(settings.language || "en", { month: "short", day: "numeric" }) : "BBC News")}</small></a>`,
           )
           .join("")
       : '<p class="sub">No headlines available right now.</p>';

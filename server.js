@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS gallery (id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,n
 if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='username'))db.exec('ALTER TABLE users ADD COLUMN username TEXT');
 db.exec("UPDATE users SET username='user_'||substr(replace(id,'-',''),1,12) WHERE username IS NULL OR username=''");
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON users(lower(username))');
-const kinds = new Set(['task','note','event','project','goal']);
+const kinds = new Set(['task','note','event','project','goal','snippet']);
 const hashPassword=(password,salt=randomBytes(16).toString('hex'))=>salt+':'+scryptSync(password,salt,64).toString('hex');
 const verifyPassword=(password,stored)=>{const [salt,hex]=stored.split(':');return timingSafeEqual(Buffer.from(hex,'hex'),scryptSync(password,salt,64))};
 const cookieToken=req=>req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith('royal_session='))?.slice(14);
@@ -76,7 +76,7 @@ const server = http.createServer(async (req,res) => {
       if(req.method === 'GET') return json(res,200,db.prepare('SELECT id,kind,title,body,due,status,created,updated FROM items WHERE owner_id=? ORDER BY created DESC').all(user.id));
       if(req.method === 'POST') {
         const b=await readBody(req); if(!kinds.has(b.kind)||!clean(b.title)) return json(res,400,{error:'Kind and title are required'});
-        const item={id:crypto.randomUUID(),kind:b.kind,title:clean(b.title).slice(0,200),body:clean(b.body),due:clean(b.due).slice(0,40),status:'open',created:new Date().toISOString(),updated:new Date().toISOString()};
+        const item={id:crypto.randomUUID(),kind:b.kind,title:clean(b.title).slice(0,200),body:b.kind==='snippet'?String(b.body??'').slice(0,100000):clean(b.body),due:clean(b.due).slice(0,40),status:'open',created:new Date().toISOString(),updated:new Date().toISOString()};
         db.prepare('INSERT INTO items (id,kind,title,body,due,status,created,updated,owner_id) VALUES (@id,@kind,@title,@body,@due,@status,@created,@updated,@owner_id)').run({...item,owner_id:user.id}); return json(res,201,item);
       }
     }
@@ -84,7 +84,7 @@ const server = http.createServer(async (req,res) => {
     if(match) {
       const old=db.prepare('SELECT * FROM items WHERE id=? AND owner_id=?').get(match[1],user.id); if(!old) return json(res,404,{error:'Not found'});
       if(req.method==='DELETE'){db.prepare('DELETE FROM items WHERE id=? AND owner_id=?').run(match[1],user.id); return json(res,200,{ok:true});}
-      if(req.method==='PATCH') {const b=await readBody(req); const item={...old,title:b.title===undefined?old.title:clean(b.title).slice(0,200),body:b.body===undefined?old.body:clean(b.body),due:b.due===undefined?old.due:clean(b.due).slice(0,40),status:['open','done'].includes(b.status)?b.status:old.status,updated:new Date().toISOString()}; if(!item.title)return json(res,400,{error:'Title required'}); db.prepare('UPDATE items SET title=@title,body=@body,due=@due,status=@status,updated=@updated WHERE id=@id').run({id:item.id,title:item.title,body:item.body,due:item.due,status:item.status,updated:item.updated}); return json(res,200,item);}
+      if(req.method==='PATCH') {const b=await readBody(req); const item={...old,title:b.title===undefined?old.title:clean(b.title).slice(0,200),body:b.body===undefined?old.body:old.kind==='snippet'?String(b.body??'').slice(0,100000):clean(b.body),due:b.due===undefined?old.due:clean(b.due).slice(0,40),status:['open','done'].includes(b.status)?b.status:old.status,updated:new Date().toISOString()}; if(!item.title)return json(res,400,{error:'Title required'}); db.prepare('UPDATE items SET title=@title,body=@body,due=@due,status=@status,updated=@updated WHERE id=@id').run({id:item.id,title:item.title,body:item.body,due:item.due,status:item.status,updated:item.updated}); return json(res,200,item);}
     }
     if(url.pathname==='/api/settings'){
       if(req.method==='GET') return json(res,200,Object.fromEntries(db.prepare('SELECT key,value FROM user_settings WHERE user_id=?').all(user.id).map(r=>[r.key,r.value])));

@@ -108,6 +108,7 @@ oracle.addEventListener('submit', async event => {
   } catch (error) { result.textContent = error.message; }
 });
 function setOracleOpen(open) {
+  oracle.classList.toggle("is-open", open);
   oraclePanel.hidden = !open;
   oracleLauncher.setAttribute("aria-expanded", String(open));
   oracleLauncher.setAttribute(

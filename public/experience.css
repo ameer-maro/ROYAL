@@ -636,11 +636,12 @@ body[data-theme="graphite"] .hero {
   font-family: "DM Sans", sans-serif;
 }
 .oracle-launcher {
-  display: flex;
+  display: grid;
+  place-items: center;
   align-items: center;
-  gap: 10px;
-  min-height: 54px;
-  padding: 8px 13px 8px 9px;
+  width: 58px;
+  height: 58px;
+  padding: 7px;
   border-radius: 999px;
   border: 1px solid #ffffff8c;
   color: white;
@@ -650,7 +651,7 @@ body[data-theme="graphite"] .hero {
     inset 0 1px #fff5;
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  font-size: 13px;
+  font-size: 0;
   font-weight: 700;
   transition:
     transform 0.3s,
@@ -661,6 +662,19 @@ body[data-theme="graphite"] .hero {
   transform: translateY(-5px);
   box-shadow: 0 20px 44px #1c36676b;
 }
+.oracle-launcher span:nth-child(2),
+.oracle-launcher .oracle-badge { display: none; }
+.royal-oracle.is-open .oracle-launcher {
+  width: auto;
+  min-width: 154px;
+  height: 54px;
+  padding: 8px 13px 8px 9px;
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+}
+.royal-oracle.is-open .oracle-launcher span:nth-child(2),
+.royal-oracle.is-open .oracle-launcher .oracle-badge { display: inline; }
 .oracle-spark {
   width: 38px;
   height: 38px;
@@ -1096,8 +1110,24 @@ body[data-motion="off"] *::after {
   letter-spacing: 0.1em;
   color: #fff2df;
 }
+.section-art[data-section-art="tasks"] {
+  background: linear-gradient(115deg, #172e56d6, #315c82c4), url('/royal-sky.webp') center / cover;
+}
+.section-art[data-section-art="events"] {
+  background: linear-gradient(115deg, #4b356bd6, #8a5573c2), url('/translator-art.webp') center / cover;
+}
+.section-art[data-section-art="projects"] {
+  background: linear-gradient(115deg, #143e5bd6, #1b7182c2), url('/earth-texture.jpg') center / cover;
+}
+.section-art[data-section-art="search"] {
+  background: linear-gradient(115deg, #18264ed6, #536e91c2), url('/royal-sky.webp') center / cover;
+}
+.section-art[data-section-art="about"],
+.section-art[data-section-art="account"] {
+  background: linear-gradient(115deg, #182c50d6, #a27852b8), url('/royal-logo.webp') center / cover;
+}
 .section-art[data-section-art="weather"] {
-  background: linear-gradient(115deg, #235b85, #397fa2);
+  background: linear-gradient(115deg, #235b85cc, #397fa2b8), url('/earth-texture.jpg') center / cover;
 }
 .section-art[data-section-art="weather"]::before {
   background:
@@ -1106,10 +1136,10 @@ body[data-motion="off"] *::after {
     repeating-linear-gradient(90deg, transparent 0 28px, #fff2 29px 30px);
 }
 .section-art[data-section-art="code"] {
-  background: linear-gradient(115deg, #182846, #224d60);
+  background: linear-gradient(115deg, #182846d9, #224d60c9), url('/royal-sky.webp') center / cover;
 }
 .section-art[data-section-art="gallery"] {
-  background: linear-gradient(115deg, #704974, #354978);
+  background: linear-gradient(115deg, #704974c9, #354978c2), url('/translator-art.webp') center / cover;
 }
 .section-art[data-section-art="notes"] {
   background: linear-gradient(90deg, #0b1b43d0, #0b1b430a), url('/notes-art.webp') center / cover;
@@ -1117,7 +1147,7 @@ body[data-motion="off"] *::after {
 .section-art[data-section-art="notes"]::before,
 .section-art[data-section-art="translate"]::before { opacity: .2; }
 .section-art[data-section-art="settings"] {
-  background: linear-gradient(115deg, #4e6287, #466d83);
+  background: linear-gradient(115deg, #4e6287d6, #466d83c4), url('/royal-sky.webp') center / cover;
 }
 .code-workspace {
   padding: 25px;

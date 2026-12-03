@@ -404,7 +404,7 @@ body[data-theme="graphite"] .hero {
   animation: heroOrbit 21s ease-in-out infinite alternate-reverse;
 }
 .hero .mark {
-  animation: crownFloat 7s ease-in-out infinite alternate;
+  animation: none;
 }
 .hero .hero-logo {
   display: block;
@@ -2276,6 +2276,17 @@ body[data-motion="off"] .news-thumb img {
   filter: drop-shadow(0 0 13px #e7bb5f80) drop-shadow(0 8px 12px #0b274b6b);
 }
 .hero .hero-logo { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.brand img,.auth-card img,.hero .hero-logo { animation:none !important; transform:none !important; }
+.section-art { background-size:cover; transition:background-position .8s ease,box-shadow .45s ease; }
+.section-art:hover { background-position:55% center; box-shadow:inset 0 1px #ffffff9c,0 28px 60px #17396545; }
+.section-art::after { animation:heroOrbit 12s ease-in-out infinite alternate; }
+#oracleResearchForm { display:flex; gap:8px; flex-wrap:wrap; }
+#oracleResearchQuery { flex:1; min-width:160px; border:1px solid #ffffff69; border-radius:12px; padding:11px; background:#ffffffd8; color:#152943; }
+#oracleResearchResult { display:grid; gap:8px; margin-top:14px; line-height:1.5; }
+#oracleResearchResult p { margin:0; }
+#oracleResearchResult a { color:#8bd4ff; }
+@media(prefers-reduced-motion:reduce) { .section-art::after { animation:none; } }
+body[data-motion="off"] .section-art::after { animation:none; }
 .brand small { font-size: 9px; letter-spacing: .05em; }
 .top-actions { grid-area: actions; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 #themeToggle {

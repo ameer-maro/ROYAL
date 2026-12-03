@@ -57,6 +57,12 @@ async function sendVerificationEmail(email, code) {
   const response = await fetch('https://api.resend.com/emails', { method:'POST', headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'}, body:JSON.stringify({from,to:[email],subject:'Your Royal verification code',html:`<div style="font-family:Arial,sans-serif;max-width:560px"><h1>Verify your Royal account</h1><p>Enter this code in Royal to verify your email:</p><p style="font-size:34px;letter-spacing:10px;font-weight:700;color:#0b2545">${code}</p><p>This code expires in 10 minutes. If you did not create a Royal account, you can ignore this email.</p></div>`}), signal:AbortSignal.timeout(12000) });
   if (!response.ok) throw new Error('The verification email could not be sent. Check the email settings and try again.');
 }
+async function sendSignInNotice(email) {
+  const key=process.env.RESEND_API_KEY, from=process.env.ROYAL_EMAIL_FROM;
+  if(!key||!from) return;
+  const time=new Date().toISOString();
+  await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({from,to:[email],subject:'New sign-in to your Royal account',html:`<div style="font-family:Arial,sans-serif;max-width:560px"><h1>New sign-in to Royal</h1><p>Your Royal account was signed in at ${time}.</p><p>If this was you, no action is needed. If it was not you, change your password in Royal.</p></div>`}),signal:AbortSignal.timeout(10000)});
+}
 async function publicJson(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'RoyalWorkspace/1.0' } });
   if (!response.ok) throw new Error('External service unavailable');
@@ -107,7 +113,7 @@ export default async function handler(req, res) {
       if(!found || found.email_verified) return send(res,400,{error:'This verification request is no longer active.'});
       if(!/^\d{6}$/.test(code) || !found.verification_expires || Number(found.verification_expires)<Date.now() || hashVerificationCode(email,code)!==found.verification_code_hash) return send(res,400,{error:'That code is invalid or expired.'});
       await query('UPDATE royal_users SET email_verified=true,verification_code_hash=NULL,verification_expires=NULL,verification_sent_at=NULL WHERE id=$1',[found.id]);
-      await createSession(req,res,found.id); return send(res,200,{user:{id:found.id,email:found.email,username:found.username,hasAvatar:!!found.avatar}});
+      await createSession(req,res,found.id); try { await sendSignInNotice(found.email); } catch(error) { console.error('Sign-in notice failed',error); } return send(res,200,{user:{id:found.id,email:found.email,username:found.username,hasAvatar:!!found.avatar}});
     }
     if (path === '/api/auth/resend-verification' && method === 'POST') {
       const data=body(req),email=clean(data.email).toLowerCase(),rows=await query('SELECT * FROM royal_users WHERE email=$1 LIMIT 1',[email]),found=rows[0];

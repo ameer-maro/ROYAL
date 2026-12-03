@@ -41,6 +41,7 @@ const runFile=promisify(execFile);
 const makeVerificationCode=()=>String(randomBytes(4).readUInt32BE(0)%1000000).padStart(6,'0');
 const hashVerificationCode=(email,code)=>createHash('sha256').update(`${email}:${code}:${process.env.ROYAL_VERIFICATION_SECRET||'royal-verification'}`).digest('hex');
 const sendVerificationEmail=async(email,code)=>{const key=process.env.RESEND_API_KEY,from=process.env.ROYAL_EMAIL_FROM;if(!key||!from)throw Error('Email delivery is not configured. Add RESEND_API_KEY and ROYAL_EMAIL_FROM in Vercel.');const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({from,to:[email],subject:'Your Royal verification code',html:`<div style="font-family:Arial,sans-serif;max-width:560px"><h1>Verify your Royal account</h1><p>Enter this code in Royal to verify your email:</p><p style="font-size:34px;letter-spacing:10px;font-weight:700;color:#0b2545">${code}</p><p>This code expires in 10 minutes.</p></div>`}),signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error('The verification email could not be sent. Check the email settings and try again.')};
+const sendSignInNotice=async email=>{const key=process.env.RESEND_API_KEY,from=process.env.ROYAL_EMAIL_FROM;if(!key||!from)return;await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({from,to:[email],subject:'New sign-in to your Royal account',html:`<div style="font-family:Arial,sans-serif"><h1>New sign-in to Royal</h1><p>Your Royal account was signed in at ${new Date().toISOString()}.</p><p>If this was not you, change your password in Royal.</p></div>`}),signal:AbortSignal.timeout(10000)})};
 const publicJson=async url=>JSON.parse((await runFile('curl',['-fsSL','--max-time','12',url],{maxBuffer:2_000_000})).stdout);
 const decodeXml=s=>s.replace(/^<!\[CDATA\[|\]\]>$/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
 
@@ -75,7 +76,7 @@ const server = http.createServer(async (req,res) => {
       const b=await readBody(req),identity=clean(b.email).toLowerCase(),user=db.prepare('SELECT * FROM users WHERE email=? OR lower(username)=?').get(identity,identity);
       if(!user||!verifyPassword(String(b.password||''),user.password_hash))return json(res,401,{error:'Invalid email or password'});
       if(!user.email_verified)return json(res,403,{requiresVerification:true,email:user.email,error:'Verify your email before signing in.'});
-      setSession(res,user.id,req);return json(res,200,{user:{id:user.id,email:user.email,username:user.username,hasAvatar:!!user.avatar}});
+      setSession(res,user.id,req);try{await sendSignInNotice(user.email)}catch(error){console.error('Sign-in notice failed',error)}return json(res,200,{user:{id:user.id,email:user.email,username:user.username,hasAvatar:!!user.avatar}});
     }
     if(url.pathname==='/api/auth/logout'&&req.method==='POST'){
       const token=cookieToken(req);if(token)db.prepare('DELETE FROM sessions WHERE token_hash=?').run(createHash('sha256').update(token).digest('hex'));

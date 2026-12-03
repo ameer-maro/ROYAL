@@ -1370,15 +1370,11 @@ body.dark .nav-groups button.selected {
 }
 .brand img,
 .auth-card img {
-  transition:
-    transform 0.4s ease,
-    filter 0.4s ease;
-  animation: logoBreathe 5s ease-in-out infinite alternate;
+  animation: none;
 }
 .brand:hover img,
 .auth-card img:hover {
-  transform: rotate(-7deg) scale(1.08);
-  filter: drop-shadow(0 0 15px #a8caff);
+  transform: none;
 }
 @keyframes logoBreathe {
   to {

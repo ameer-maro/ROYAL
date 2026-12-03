@@ -60,13 +60,14 @@ document.body.insertAdjacentHTML(
 const oracle = document.createElement("aside");
 oracle.id = "royalOracle";
 oracle.className = "royal-oracle";
-oracle.innerHTML = `<button id="oracleLauncher" class="oracle-launcher" aria-expanded="false" aria-controls="oraclePanel" aria-label="Open Royal Oracle"><span class="oracle-spark">✦</span><span>Royal Oracle</span><span class="oracle-badge">50 facts</span></button>
+oracle.innerHTML = `<button id="oracleLauncher" class="oracle-launcher" aria-expanded="false" aria-controls="oraclePanel" aria-label="Open Royal Oracle"><span class="oracle-spark">✦</span><span>Royal Oracle</span><span class="oracle-badge">Research</span></button>
   <div id="oraclePanel" class="oracle-panel" hidden><div class="oracle-head"><div><small>YOUR CORNER COMPANION</small><h2>Royal Oracle <span>✦</span></h2></div><button id="oracleClose" class="oracle-close" aria-label="Close Royal Oracle">×</button></div>
-  <div class="oracle-tabs" role="tablist" aria-label="Oracle tools"><button data-oracle-tab="facts" role="tab" aria-selected="true">Royal Toggle</button><button data-oracle-tab="focus" role="tab" aria-selected="false">Focus</button><button data-oracle-tab="quick" role="tab" aria-selected="false">Quick jump</button></div>
-  <section class="oracle-content" data-oracle-section="facts"><div class="oracle-fact-icon">✧</div><p class="oracle-kicker">FACT <span id="oracleFactNumber">01</span> / 50</p><p id="oracleFact" class="oracle-fact" aria-live="polite"></p><button id="oracleNextFact" class="oracle-action">Another fact <span>→</span></button></section>
+  <div class="oracle-tabs" role="tablist" aria-label="Oracle tools"><button data-oracle-tab="research" role="tab" aria-selected="true">AI Research</button><button data-oracle-tab="facts" role="tab" aria-selected="false">Royal Toggle</button><button data-oracle-tab="focus" role="tab" aria-selected="false">Focus</button><button data-oracle-tab="quick" role="tab" aria-selected="false">Quick jump</button></div>
+  <section class="oracle-content" data-oracle-section="research"><p class="oracle-kicker">RESEARCH A TOPIC</p><form id="oracleResearchForm"><input id="oracleResearchQuery" maxlength="180" required placeholder="Ask about a topic"><button class="oracle-action">Research</button></form><div id="oracleResearchResult" aria-live="polite">Ask a question to see a sourced answer.</div></section>
+  <section class="oracle-content" data-oracle-section="facts" hidden><div class="oracle-fact-icon">✧</div><p class="oracle-kicker">A LITTLE DISCOVERY</p><p id="oracleFact" class="oracle-fact" aria-live="polite"></p><button id="oracleNextFact" class="oracle-action">Another fact <span>→</span></button></section>
   <section class="oracle-content" data-oracle-section="focus" hidden><p class="oracle-kicker">ONE THING AT A TIME</p><div id="oracleTimer" class="oracle-timer" aria-live="off">25:00</div><p id="oracleFocusHint" class="oracle-hint">Choose a task, then give it your full attention.</p><div class="oracle-controls"><button id="oracleTimerToggle" class="oracle-action">Start focus</button><button id="oracleTimerReset" class="oracle-soft">Reset</button></div><button id="oracleSuggest" class="oracle-text-button">Suggest my next task</button></section>
   <section class="oracle-content" data-oracle-section="quick" hidden><p class="oracle-kicker">GO WHERE YOU NEED TO BE</p><div class="oracle-shortcuts"><button data-oracle-view="plans">◈ <span>Plans</span> ↗</button><button data-oracle-view="notes">▤ <span>Notes</span> ↗</button><button data-oracle-view="events">▦ <span>Calendar</span> ↗</button><button data-oracle-view="weather">☀ <span>Weather & GPS</span> ↗</button><button data-oracle-view="clock">◷ <span>Clock</span> ↗</button><button data-oracle-view="settings">⚙ <span>Settings</span> ↗</button></div></section>
-  <div class="oracle-foot">Curated facts and tools that work without an AI service.</div></div>`;
+  <div class="oracle-foot">Research summaries come from Wikipedia. Open the source to check details.</div></div>`;
 document.body.append(oracle);
 
 let factIndex = Number(sessionStorage.getItem("royalFactIndex") || -1);
@@ -87,12 +88,25 @@ function showFact() {
     royalFacts[factIndex];
   const label = document.getElementById("oracleFact");
   if (label.textContent !== localized) label.textContent = localized;
-  document.getElementById("oracleFactNumber").textContent = String(
-    factIndex + 1,
-  ).padStart(2, "0");
   sessionStorage.setItem("royalFactIndex", String(factIndex));
 }
 window.showRoyalFact = showFact;
+oracle.addEventListener('submit', async event => {
+  if (event.target.id !== 'oracleResearchForm') return;
+  event.preventDefault();
+  const result = document.getElementById('oracleResearchResult');
+  result.textContent = 'Researching…';
+  try {
+    const query = document.getElementById('oracleResearchQuery').value.trim();
+    const data = await api('/api/search?q=' + encodeURIComponent(query));
+    result.replaceChildren();
+    const answer = document.createElement('p'); answer.textContent = data.answer;
+    result.append(answer);
+    for (const source of data.sources || []) {
+      const link = document.createElement('a'); link.href = source.url; link.textContent = source.title + ' ↗'; link.target = '_blank'; link.rel = 'noopener noreferrer'; result.append(link);
+    }
+  } catch (error) { result.textContent = error.message; }
+});
 function setOracleOpen(open) {
   oraclePanel.hidden = !open;
   oracleLauncher.setAttribute("aria-expanded", String(open));

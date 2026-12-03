@@ -29,6 +29,7 @@ const names = {
   code: "Code studio",
   search: "Research",
   gallery: "Gallery",
+  apps: "Apps library",
   about: "About Ameer",
   account: "Account",
   settings: "Settings",
@@ -160,6 +161,10 @@ $("#nav").insertAdjacentHTML(
 );
 $("#nav").insertAdjacentHTML(
   "beforeend",
+  '<button data-view="apps">▦ <span>Apps library</span></button>',
+);
+$("#nav").insertAdjacentHTML(
+  "beforeend",
   '<button data-view="account">♙ <span>Account</span></button>',
 );
 $("#nav").insertAdjacentHTML(
@@ -168,7 +173,7 @@ $("#nav").insertAdjacentHTML(
 );
 const groupViews = {
   workspace: ["home", "tasks", "notes", "events", "projects"],
-  tools: ["weather", "translate", "code", "search", "gallery", "about"],
+  tools: ["weather", "translate", "code", "search", "apps", "gallery", "about"],
   account: ["account", "settings"],
 };
 function showGroup(group) {
@@ -185,7 +190,7 @@ document.querySelector(".brand strong").textContent = "ROYAL";
 function authScreen() {
   document.body.classList.add("auth-mode");
   $("#content").innerHTML =
-    `<div class="auth-screen"><div class="auth-card card"><img src="/royal-logo.webp" alt="Royal crowned R logo" width="62"><div class="eyebrow">ROYAL WORKSPACE</div><h1>Welcome to Royal</h1><p class="sub">Your plans, notes, and memories in one place.</p><div class="auth-tabs"><button id="showLogin" class="secondary">Sign in</button><button id="showRegister" class="secondary">Create account</button></div><form id="authForm"><input type="hidden" id="authMode" value="login"><label id="usernameLabel">Unique username<input id="authUsername" pattern="[a-zA-Z0-9_]{3,24}" minlength="3" maxlength="24" autocomplete="username" placeholder="your_name"></label><label>Email or username<input id="authEmail" required autocomplete="username"></label><label>Password<input id="authPassword" type="password" required minlength="10" autocomplete="current-password"></label><button class="primary" id="authSubmit">Sign in</button></form><p id="authError" role="alert"></p></div></div>`;
+    `<div class="auth-screen"><div class="auth-card card"><img src="/royal-logo.webp" alt="Royal crowned R logo" width="62"><div class="eyebrow">ROYAL WORKSPACE</div><h1>Welcome to Royal</h1><p class="sub">Your plans, notes, and memories in one place.</p><div class="auth-tabs"><button id="showLogin" class="secondary">Sign in</button><button id="showRegister" class="secondary">Create account</button></div><form id="authForm"><input type="hidden" id="authMode" value="login"><label id="usernameLabel">Unique username<input id="authUsername" pattern="[a-zA-Z0-9_]{3,24}" minlength="3" maxlength="24" autocomplete="username" placeholder="your_name"></label><label id="authPhotoLabel" hidden>Profile photo (optional)<input id="authPhoto" type="file" accept="image/png,image/jpeg,image/webp"><small>PNG, JPEG, or WebP · up to 300 KB</small><img id="authPhotoPreview" class="photo-preview" alt="" hidden></label><label>Email or username<input id="authEmail" required autocomplete="username"></label><label>Password<input id="authPassword" type="password" required minlength="10" autocomplete="current-password"></label><button class="primary" id="authSubmit">Sign in</button></form><p id="authError" role="alert"></p></div></div>`;
   setAuthMode("login");
 }
 function setAuthMode(mode) {
@@ -195,6 +200,7 @@ function setAuthMode(mode) {
   $("#authPassword").autocomplete =
     mode === "login" ? "current-password" : "new-password";
   $("#usernameLabel").hidden = mode === "login";
+  $("#authPhotoLabel").hidden = mode === "login";
   $("#authUsername").required = mode === "register";
   $("#authEmail").type = mode === "register" ? "email" : "text";
   $("#authEmail").placeholder =
@@ -234,7 +240,7 @@ const toast = (m) => {
 };
 const niceDate = (s) =>
   s
-    ? new Date(s).toLocaleString(undefined, {
+    ? new Date(s).toLocaleString(settings.language || undefined, {
         month: "short",
         day: "numeric",
         hour: "numeric",
@@ -272,9 +278,7 @@ async function load() {
     api("/api/gallery"),
   ]);
   applyTheme();
-  document.querySelector(".avatar").textContent = (user.username ||
-    settings.name ||
-    user.email)[0].toUpperCase();
+  window.paintRoyalAvatar?.();
   localizeNav();
   setView(view);
 }
@@ -485,14 +489,18 @@ async function showWeather(city) {
     const w = await api("/api/weather?q=" + encodeURIComponent(city));
     const c = w.current;
     const mood =
-      c.temperature_2m <= 0
+      [71, 73, 75, 77, 85, 86].includes(c.weather_code) || c.temperature_2m <= 0
         ? "snow"
-        : c.precipitation > 0
+        : c.precipitation > 0 ||
+            [
+              51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99,
+            ].includes(c.weather_code)
           ? "rain"
           : c.weather_code <= 2
             ? "sun"
             : "cloud";
     document.querySelector(".weather-card")?.setAttribute("data-mood", mood);
+    window.updateRoyalEarth?.(w);
     box.innerHTML = `<strong style="font-size:24px">${esc(w.place)} · ${Math.round(c.temperature_2m)}°C</strong><p>Feels like ${Math.round(c.apparent_temperature)}°C · Humidity ${c.relative_humidity_2m}% · Wind ${c.wind_speed_10m} km/h</p><div class="forecast">${w.daily.time.map((date, i) => `<div><b>${esc(date)}</b><span>${Math.round(w.daily.temperature_2m_min[i])}° – ${Math.round(w.daily.temperature_2m_max[i])}°C</span></div>`).join("")}</div>`;
   } catch (e) {
     box.textContent = e.message;
@@ -519,7 +527,7 @@ function openEditor(kind, id) {
   $("#itemTitle").value = item?.title || "";
   $("#itemBody").value = item?.body || "";
   $("#itemDue").value = item?.due || "";
-  $("#dueLabel").style.display = ["event", "task"].includes(kind)
+  $("#dueLabel").style.display = ["event", "task", "goal"].includes(kind)
     ? "flex"
     : "none";
   $("#editor").dataset.kind = kind;
@@ -757,6 +765,7 @@ document.addEventListener(
     if (b.id === "logout") {
       await api("/api/auth/logout", "POST");
       user = null;
+      window.paintRoyalAvatar?.();
       items = [];
       view = "home";
       authScreen();
@@ -781,7 +790,14 @@ document.addEventListener(
         const result = await api(
           "/api/auth/" + (mode === "register" ? "register" : "login"),
           "POST",
-          { email: $("#authEmail").value, password: $("#authPassword").value },
+          {
+            email: $("#authEmail").value,
+            password: $("#authPassword").value,
+            avatar:
+              mode === "register"
+                ? await window.royalSelectedPhoto?.()
+                : undefined,
+          },
         );
         user = result.user;
         await load();
@@ -851,6 +867,7 @@ document.addEventListener(
         try {
           const w = await api("/api/weather?lat=" + lat + "&lon=" + lon);
           const c = w.current;
+          window.updateRoyalEarth?.(w);
           $("#weatherResult").innerHTML =
             `<strong style="font-size:24px">Your location · ${Math.round(c.temperature_2m)}°C</strong><p>Feels like ${Math.round(c.apparent_temperature)}°C · Humidity ${c.relative_humidity_2m}%</p>`;
         } catch (error) {
@@ -966,8 +983,7 @@ document.addEventListener(
       status.textContent = "Username saved";
       document.querySelector(".account-hero .eyebrow").textContent =
         "@" + result.username;
-      document.querySelector(".avatar").textContent =
-        result.username[0].toUpperCase();
+      window.paintRoyalAvatar?.();
     } catch (error) {
       status.textContent = error.message;
     }

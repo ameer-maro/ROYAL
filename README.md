@@ -22,7 +22,7 @@ A personal workspace for planning, creating, exploring and staying informed.
 
 [Dashboard preview](docs/images/dashboard.png) · [Royal Oracle preview](docs/images/oracle.png) · [Themes preview](docs/images/settings.png)
 
-[Saved code preview](docs/images/code-studio.png) · [Translator preview](docs/images/translator.png)
+[Saved code preview](docs/images/code-studio.png) · [Translator preview](docs/images/translator.png) · [3D Earth preview](docs/images/weather-earth.png) · [Apps library preview](docs/images/apps-library.png)
 
 </div>
 
@@ -32,7 +32,7 @@ A personal workspace for planning, creating, exploring and staying informed.
 
 ROYAL brings everyday productivity and useful internet tools together in a single account-based workspace. Rather than switching between disconnected calendars, notes, research pages and coding tools, users can organize their work and explore information in one consistent interface.
 
-The visual experience uses responsive glass surfaces, moving clouds, glowing stars, animated details and seven appearance choices. Desktop, tablet and mobile layouts are supported. Motion can be expressive, calm or still, and follows the device's reduced-motion preference.
+The visual experience uses responsive glass surfaces, moving clouds, glowing stars, a draggable 3D Earth, animated details and seven appearance choices. Desktop, tablet and mobile layouts are supported. Motion can be expressive, calm or still, and follows the device's reduced-motion preference.
 
 ## Product mind map
 
@@ -63,38 +63,42 @@ mindmap
       Profile
       Password changes
       Sessions
+      Profile photo
     Personalization
       Seven themes
       Motion and text size
       Interface language
       Default city
       Data export
+      App favorites
     Royal Oracle
       50 curated facts
       Focus timer
       Task suggestions
       Quick navigation
+      Goal and event reminders
 ```
 
 ## Feature guide
 
-| Module | What it offers | Why it matters |
-|---|---|---|
-| Home | Workspace overview and BBC World headlines | Start the day with useful context |
-| Tasks | Account-specific task organization | Keep responsibilities visible |
-| Notes | Personal written information | Capture ideas and reminders |
-| Projects | Organize ongoing work | Separate larger initiatives |
-| Goals | Track personal objectives | Keep long-term priorities in view |
-| Calendar | Monthly view and events | Plan around important dates |
-| Gallery | Private image uploads and PNG, JPG or WebP downloads | Keep visual assets accessible |
-| Weather and GPS | Current weather, three-day forecast and OpenStreetMap location | Understand local conditions |
-| Translation | MyMemory translation across 30 languages | Explore multilingual text |
-| Research | Wikipedia summaries, source links and available images | Find starting points for learning |
-| News | BBC World headlines with brief caching | Stay informed |
-| Code studio | JavaScript and HTML/CSS browser runner, account-owned saved projects, and file downloads | Experiment and continue work later |
-| Account | Registration, unique usernames, login and password changes | Separate personal workspaces |
-| Royal Oracle | 50 curated facts, focus timer, next-task suggestions and quick navigation | Keep useful tools one tap away |
-| Settings | Seven themes, motion and text size controls, city, four interface languages and JSON export | Customize the experience |
+| Module          | What it offers                                                                               | Why it matters                     |
+| --------------- | -------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Home            | Workspace overview and BBC World headlines                                                   | Start the day with useful context  |
+| Tasks           | Account-specific task organization                                                           | Keep responsibilities visible      |
+| Notes           | Personal written information                                                                 | Capture ideas and reminders        |
+| Projects        | Organize ongoing work                                                                        | Separate larger initiatives        |
+| Goals           | Track personal objectives                                                                    | Keep long-term priorities in view  |
+| Calendar        | Monthly view and events                                                                      | Plan around important dates        |
+| Gallery         | Private image uploads and PNG, JPG or WebP downloads                                         | Keep visual assets accessible      |
+| Weather and GPS | Current weather, draggable 3D Earth, three-day forecast and OpenStreetMap location           | Understand local conditions        |
+| Apps library    | 100 official links across ten categories, search, filters and account-saved favorites        | Reach useful services quickly      |
+| Translation     | MyMemory translation across 30 languages                                                     | Explore multilingual text          |
+| Research        | Wikipedia summaries, source links and available images                                       | Find starting points for learning  |
+| News            | BBC World headlines with brief caching                                                       | Stay informed                      |
+| Code studio     | JavaScript and HTML/CSS browser runner, account-owned saved projects, and file downloads     | Experiment and continue work later |
+| Account         | Registration, profile photos, unique usernames, login and password changes                   | Separate personal workspaces       |
+| Royal Oracle    | 50 curated facts, focus timer, upcoming goal, task and event reminders, and quick navigation | Keep useful tools one tap away     |
+| Settings        | Seven themes, motion and text size controls, city, four interface languages and JSON export  | Customize the experience           |
 
 ### Workspace: organize and plan
 
@@ -106,25 +110,25 @@ Weather uses Open-Meteo; maps use OpenStreetMap. Translation uses MyMemory, rese
 
 The code studio is a browser-based JavaScript and HTML/CSS experiment space, not a general-purpose compiler or server-side execution environment. Users can save, reopen, update, delete and download source files. Saved projects use the same account-owned database as tasks and notes.
 
-Each main section has an illustrated quote banner. Translator uses a collage of letters from several writing systems, while Weather & GPS uses a map-style grid.
+Each main section has an illustrated quote banner. Translator uses a collage of letters from several writing systems, while Weather & GPS shows a textured 3D Earth and current conditions from Open-Meteo. The Earth texture is from the [three.js planet texture collection](https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg).
 
-Royal Oracle opens from the corner of the workspace. Royal Toggle cycles through 50 curated facts in all four interface languages, while Focus offers a 25-minute timer and suggests an open task. Quick jump opens common sections; Ctrl/⌘+K opens it directly. Oracle works without an AI service and does not claim to generate AI responses.
+Royal Oracle opens from the corner of the workspace. Royal Toggle cycles through 50 curated facts in all four interface languages, while Focus offers a 25-minute timer and suggests an open task. Quick jump opens common sections; Ctrl/⌘+K opens it directly. Oracle works without an AI service and does not claim to generate AI responses. The Reminders tab lists upcoming dated tasks, goals and events from the signed-in account. Optional browser alerts fire up to ten minutes before a due time while Royal is open, when browser notification permission is granted. Royal does not send background push notifications after the tab is closed.
 
 ### Account: make it yours
 
-ROYAL supports email registration, unique usernames, sign-in by email or username, profile editing, password changes and sign-out. Personal workspace records and gallery images are scoped to their owner.
+ROYAL supports email registration, unique usernames, sign-in by email or username, profile editing, password changes and sign-out. Personal workspace records, profile photos, app favorites and gallery images are scoped to their owner. Photos are limited to 300 KB and served through the authenticated API.
 
 ### Personalization
 
-| Setting | Behavior |
-|---|---|
-| Appearance | Automatic, Sky, Midnight, Aurora, Rose, Sand or Graphite |
-| Motion | Expressive, calm or still; reduced-motion system preference is respected |
-| Text size | Standard or larger |
+| Setting            | Behavior                                                                         |
+| ------------------ | -------------------------------------------------------------------------------- |
+| Appearance         | Automatic, Sky, Midnight, Aurora, Rose, Sand or Graphite                         |
+| Motion             | Expressive, calm or still; reduced-motion system preference is respected         |
+| Text size          | Standard or larger                                                               |
 | Interface language | English, Spanish, French or Arabic across navigation, pages, controls and quotes |
-| Default city | Preferred weather location |
-| Display name | Personal profile identity |
-| Export | JSON data export |
+| Default city       | Preferred weather location                                                       |
+| Display name       | Personal profile identity                                                        |
+| Export             | JSON data export                                                                 |
 
 User-written content and results from external providers stay in their original language.
 
@@ -141,7 +145,7 @@ flowchart TD
  E --> G[Tools]
  E --> H[Account and settings]
  F --> I[Tasks, notes, projects, goals, calendar]
- G --> J[Weather, maps, translation, research, code]
+ G --> J[Weather, maps, translation, research, code, apps]
  H --> K[Profile, gallery, preferences]
  I --> L[Account-specific storage]
  K --> L
@@ -180,13 +184,13 @@ flowchart TB
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 
-| Layer | Responsibility |
-|---|---|
-| Browser | Render pages, navigation, theme and interactions |
-| API | Authentication, authorization, workspace operations and service adapters |
-| SQLite | Local account and workspace persistence |
-| Neon Postgres | Hosted account and workspace persistence |
-| External providers | Weather, maps, news, research and translation |
+| Layer              | Responsibility                                                           |
+| ------------------ | ------------------------------------------------------------------------ |
+| Browser            | Render pages, navigation, theme and interactions                         |
+| API                | Authentication, authorization, workspace operations and service adapters |
+| SQLite             | Local account and workspace persistence                                  |
+| Neon Postgres      | Hosted account and workspace persistence                                 |
+| External providers | Weather, maps, news, research and translation                            |
 
 ## Security and data flow
 
@@ -223,11 +227,11 @@ npm start
 
 Open [http://localhost:3000](http://localhost:3000) and register an account.
 
-| Environment variable | Purpose |
-|---|---|
-| PORT | Override local listening port |
-| ROYAL_DB_PATH | Choose an alternative local SQLite database |
-| ROYAL_DATABASE_URL | Hosted Neon connection string |
+| Environment variable | Purpose                                     |
+| -------------------- | ------------------------------------------- |
+| PORT                 | Override local listening port               |
+| ROYAL_DB_PATH        | Choose an alternative local SQLite database |
+| ROYAL_DATABASE_URL   | Hosted Neon connection string               |
 
 The local server creates a Git-ignored `workspace.sqlite` database on first run. If upgrading an older database containing pre-account records, create the first account yourself before sharing the server; the first account receives those existing records.
 
@@ -244,15 +248,15 @@ flowchart LR
  F -->|No| H[Check connection and redeploy]
 ```
 
-Connect a Neon database to the Vercel project for Production and Preview using the `ROYAL_` prefix. Ensure `ROYAL_DATABASE_URL` is available to the function. Tables are created on first use.
+In Vercel, open **Royal → Storage → Neon → Connect project**, select **royal** and both **Production** and **Preview**, then choose the `ROYAL_` prefix. Ensure `ROYAL_DATABASE_URL` is available to the function, then redeploy. Tables are created on first use.
 
 Check `/api/health` for a successful response:
 
 ```json
-{"ok":true,"database":true}
+{ "ok": true, "database": true }
 ```
 
-If the database flag is false, reconnect Neon and redeploy. Local and hosted databases contain separate accounts and records. The cloud preview is owner-only; no public deployment URL is claimed here.
+If the database flag is false, reconnect Neon and redeploy. Local and hosted databases contain separate accounts and records. The Royal production URL is [royal-nine-flame.vercel.app](https://royal-nine-flame.vercel.app/). Account features require the Neon connection described above.
 
 ## Project structure
 
@@ -265,6 +269,11 @@ ROYAL/
 │   ├── experience.css   # Themes, motion and Oracle styles
 │   ├── experience.js    # Royal Oracle and curated facts
 │   ├── studio.js        # Account-owned code projects
+│   ├── apps-library.js  # 100 official app links and favorites
+│   ├── earth.js         # Three.js globe source
+│   ├── earth.bundle.js  # Bundled globe for static hosting
+│   ├── earth-texture.jpg # Globe texture
+│   ├── enhancements.js  # Photos, weather caption, reminders
 │   ├── section-art.js   # Illustrated quote banners
 │   ├── localization.js  # English, Spanish, French and Arabic UI
 │   ├── facts-localized.js # Royal Oracle facts in four languages
@@ -285,11 +294,12 @@ ROYAL/
 
 ## Limitations
 
-- Gallery uploads are limited to 600 KB per image.
+- Gallery uploads are limited to 600 KB per image; profile photos to 300 KB.
+- Oracle browser alerts only work while Royal is open, on a secure origin with notification permission.
+- Apps library entries are outbound links, not integrations with those services.
 - The code runner supports JavaScript and HTML/CSS only.
 - External providers can have downtime, rate limits or incomplete results.
 - Interface translation covers four languages; user content and external provider results keep their original language.
-- Cloud preview access is restricted to the owner.
 - README animations depend on GitHub's SVG rendering and external image service availability.
 
 ## Suggested roadmap

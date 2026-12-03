@@ -19,11 +19,13 @@ CREATE TABLE IF NOT EXISTS gallery (id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,n
 if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='username'))db.exec('ALTER TABLE users ADD COLUMN username TEXT');
 db.exec("UPDATE users SET username='user_'||substr(replace(id,'-',''),1,12) WHERE username IS NULL OR username=''");
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON users(lower(username))');
+if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='avatar'))db.exec('ALTER TABLE users ADD COLUMN avatar TEXT');
+const validAvatar=value=>typeof value==='string' && value.length<=410000 && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value) && Buffer.byteLength(value.split(',')[1],'base64')<=300000;
 const kinds = new Set(['task','note','event','project','goal','snippet']);
 const hashPassword=(password,salt=randomBytes(16).toString('hex'))=>salt+':'+scryptSync(password,salt,64).toString('hex');
 const verifyPassword=(password,stored)=>{const [salt,hex]=stored.split(':');return timingSafeEqual(Buffer.from(hex,'hex'),scryptSync(password,salt,64))};
 const cookieToken=req=>req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith('royal_session='))?.slice(14);
-const currentUser=req=>{const token=cookieToken(req);if(!token)return null;return db.prepare('SELECT users.id,users.email,users.username,users.created FROM sessions JOIN users ON users.id=sessions.user_id WHERE token_hash=? AND expires>?').get(createHash('sha256').update(token).digest('hex'),Date.now())||null};
+const currentUser=req=>{const token=cookieToken(req);if(!token)return null;return db.prepare('SELECT users.id,users.email,users.username,users.created,(users.avatar IS NOT NULL) AS hasAvatar FROM sessions JOIN users ON users.id=sessions.user_id WHERE token_hash=? AND expires>?').get(createHash('sha256').update(token).digest('hex'),Date.now())||null};
 const setSession=(res,userId,req)=>{const token=randomBytes(32).toString('hex');db.prepare('INSERT INTO sessions(token_hash,user_id,expires) VALUES (?,?,?)').run(createHash('sha256').update(token).digest('hex'),userId,Date.now()+30*864e5);res.setHeader('set-cookie',`royal_session=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=2592000${req.headers['x-forwarded-proto']==='https'?'; Secure':''}`)};
 const languages=new Set(['en','es','fr','ar','de','pt','hi','it','ja','ko','zh','ru','tr','nl','sv','da','no','fi','pl','uk','el','he','id','ms','th','vi','bn','ur','fa','sw']);
 const json = (res, code, value) => { res.writeHead(code, {'content-type':'application/json; charset=utf-8'}); res.end(JSON.stringify(value)); };
@@ -41,16 +43,17 @@ const server = http.createServer(async (req,res) => {
     if(url.pathname==='/api/auth/register'&&req.method==='POST'){
       const b=await readBody(req),email=clean(b.email).toLowerCase().slice(0,200),username=clean(b.username).toLowerCase(),password=String(b.password||'');
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<10||!/^[a-z0-9_]{3,24}$/.test(username))return json(res,400,{error:'Use a valid email, a unique username (3–24 letters, numbers, or underscores), and a password of at least 10 characters'});
+      if(b.avatar && !validAvatar(b.avatar))return json(res,400,{error:'Choose a PNG, JPEG, or WebP profile photo under 300 KB'});
       if(db.prepare('SELECT id FROM users WHERE email=?').get(email))return json(res,409,{error:'Email already registered'});
       if(db.prepare('SELECT id FROM users WHERE lower(username)=?').get(username))return json(res,409,{error:'Username already taken'});
-      const first=!db.prepare('SELECT id FROM users LIMIT 1').get(),id=crypto.randomUUID();db.prepare('INSERT INTO users(id,email,username,password_hash,created) VALUES (?,?,?,?,?)').run(id,email,username,hashPassword(password),new Date().toISOString());
+      const first=!db.prepare('SELECT id FROM users LIMIT 1').get(),id=crypto.randomUUID();db.prepare('INSERT INTO users(id,email,username,password_hash,created,avatar) VALUES (?,?,?,?,?,?)').run(id,email,username,hashPassword(password),new Date().toISOString(),b.avatar||null);
       if(first){db.prepare('UPDATE items SET owner_id=? WHERE owner_id IS NULL').run(id);db.prepare('INSERT INTO user_settings(user_id,key,value) SELECT ?,key,value FROM settings').run(id)}
-      setSession(res,id,req);return json(res,201,{user:{id,email,username}});
+      setSession(res,id,req);return json(res,201,{user:{id,email,username,hasAvatar:!!b.avatar}});
     }
     if(url.pathname==='/api/auth/login'&&req.method==='POST'){
       const b=await readBody(req),identity=clean(b.email).toLowerCase(),user=db.prepare('SELECT * FROM users WHERE email=? OR lower(username)=?').get(identity,identity);
       if(!user||!verifyPassword(String(b.password||''),user.password_hash))return json(res,401,{error:'Invalid email or password'});
-      setSession(res,user.id,req);return json(res,200,{user:{id:user.id,email:user.email,username:user.username}});
+      setSession(res,user.id,req);return json(res,200,{user:{id:user.id,email:user.email,username:user.username,hasAvatar:!!user.avatar}});
     }
     if(url.pathname==='/api/auth/logout'&&req.method==='POST'){
       const token=cookieToken(req);if(token)db.prepare('DELETE FROM sessions WHERE token_hash=?').run(createHash('sha256').update(token).digest('hex'));
@@ -58,6 +61,19 @@ const server = http.createServer(async (req,res) => {
     }
     const user=currentUser(req);
     if(url.pathname.startsWith('/api/')&&!user)return json(res,401,{error:'Sign in to Royal'});
+    if(url.pathname==='/api/auth/avatar'){
+      if(req.method==='GET'){
+        const row=db.prepare('SELECT avatar FROM users WHERE id=?').get(user.id);
+        if(!row.avatar)return json(res,404,{error:'No profile photo'});
+        const [,mime,data]=row.avatar.match(/^data:(image\/[^;]+);base64,(.+)$/);
+        res.writeHead(200,{'content-type':mime,'cache-control':'private, no-store'});return res.end(Buffer.from(data,'base64'));
+      }
+      if(req.method==='PUT'){
+        const avatar=(await readBody(req)).avatar;
+        if(!validAvatar(avatar))return json(res,400,{error:'Choose a PNG, JPEG, or WebP profile photo under 300 KB'});
+        db.prepare('UPDATE users SET avatar=? WHERE id=?').run(avatar,user.id);return json(res,200,{ok:true});
+      }
+    }
     if(url.pathname==='/api/auth/username'&&req.method==='PUT'){
       const username=clean((await readBody(req)).username).toLowerCase();if(!/^[a-z0-9_]{3,24}$/.test(username))return json(res,400,{error:'Use 3–24 letters, numbers, or underscores'});
       if(db.prepare('SELECT id FROM users WHERE lower(username)=? AND id<>?').get(username,user.id))return json(res,409,{error:'Username already taken'});
@@ -88,7 +104,7 @@ const server = http.createServer(async (req,res) => {
     }
     if(url.pathname==='/api/settings'){
       if(req.method==='GET') return json(res,200,Object.fromEntries(db.prepare('SELECT key,value FROM user_settings WHERE user_id=?').all(user.id).map(r=>[r.key,r.value])));
-      if(req.method==='PUT'){const b=await readBody(req); for(const [key,value] of Object.entries(b)){if(['name','language','theme','city','motion','typeScale'].includes(key)) db.prepare('INSERT INTO user_settings(user_id,key,value) VALUES (?,?,?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value').run(user.id,key,clean(value).slice(0,100));} return json(res,200,{ok:true});}
+      if(req.method==='PUT'){const b=await readBody(req); for(const [key,value] of Object.entries(b)){if(['name','language','theme','city','motion','typeScale','appFavorites'].includes(key)) db.prepare('INSERT INTO user_settings(user_id,key,value) VALUES (?,?,?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value').run(user.id,key,clean(value).slice(0,key==='appFavorites'?2000:100));} return json(res,200,{ok:true});}
     }
     if(url.pathname==='/api/gallery'){
       if(req.method==='GET')return json(res,200,db.prepare('SELECT id,name,mime,created FROM gallery WHERE owner_id=? ORDER BY created DESC').all(user.id));
@@ -115,7 +131,7 @@ const server = http.createServer(async (req,res) => {
     }
     if(url.pathname==='/api/search' && req.method==='GET'){
       const query=clean(url.searchParams.get('q')).slice(0,180);if(!query)return json(res,400,{error:'Enter a question'});
-      const endpoint='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(query)+'&gsrlimit=3&prop=extracts%7Cpageimages&exintro=1&explaintext=1&pithumbsize=700&format=json';
+      const endpoint='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(query)+'&gsrlimit=3&prop=extracts%7Cpageimages&exintro=1&explaintext=1&pithumbsize=1200&format=json';
       const data=await publicJson(endpoint);
       const pages=Object.values(data.query?.pages||{}).sort((a,b)=>a.index-b.index).filter(p=>p.extract);
       if(!pages.length)return json(res,200,{answer:'No reliable answer found in the encyclopedia for this search.',sources:[]});
@@ -127,7 +143,7 @@ const server = http.createServer(async (req,res) => {
       else {if(!place)return json(res,400,{error:'Enter a city'});const geo=await publicJson('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(place));location=geo.results?.[0]}
       if(!location)return json(res,404,{error:'City not found'});
       const data=await publicJson(`https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=3&timezone=auto`);
-      return json(res,200,{place:[location.name,location.country].filter(Boolean).join(', '),current:data.current,daily:data.daily,units:data.current_units,source:'Open-Meteo'});
+      return json(res,200,{place:[location.name,location.country].filter(Boolean).join(', '),latitude:location.latitude,longitude:location.longitude,current:data.current,daily:data.daily,units:data.current_units,source:'Open-Meteo'});
     }
     if(url.pathname.startsWith('/api/'))return json(res,404,{error:'Unknown endpoint'});
     const file=path.join(root,'public',url.pathname==='/'?'index.html':url.pathname);

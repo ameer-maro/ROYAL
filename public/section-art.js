@@ -20,7 +20,7 @@ const sectionArt = {
     caption: "THINK BIG",
   },
   weather: {
-    symbol: "◎ 40° · ☼",
+    symbol: "",
     quote: "There is always a new horizon to explore.",
     caption: "MAP & SKY",
   },
@@ -66,9 +66,11 @@ render = function () {
   const art = sectionArt[view];
   const head = document.querySelector("#content .page-head");
   if (art && head) {
+    if (view === "weather")
+      art.quote = "Live weather, wherever your day takes you.";
     head.insertAdjacentHTML(
       "afterend",
-      `<section class="section-art" data-section-art="${view}" aria-label="Section inspiration"><div class="section-art-copy"><small>${art.caption}</small><blockquote>“${art.quote}”</blockquote></div><div class="section-art-symbol" aria-hidden="true">${esc(art.symbol)}</div></section>`,
+      `<section class="section-art" data-section-art="${view}" aria-label="Section inspiration"><div class="section-art-copy"><small>${art.caption}</small><blockquote>“${art.quote}”</blockquote></div><div class="section-art-symbol" aria-hidden="true">${view === "weather" ? `<div id="royalEarth" class="earth-globe"></div>` : esc(art.symbol)}</div>${view === "weather" ? `<div id="earthWeather" class="earth-weather" aria-live="polite">Finding current conditions…</div>` : ""}</section>`,
     );
   }
   window.localizeRoyal?.();

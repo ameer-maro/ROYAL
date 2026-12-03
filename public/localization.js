@@ -17,6 +17,118 @@ const uiCopy = {
   "Code studio": ["Estudio de código", "Studio de code", "استوديو البرمجة"],
   Research: ["Investigación", "Recherche", "البحث"],
   Gallery: ["Galería", "Galerie", "المعرض"],
+  "Apps library": [
+    "Biblioteca de aplicaciones",
+    "Bibliothèque d’applications",
+    "مكتبة التطبيقات",
+  ],
+  "100 useful destinations, organized for your work and life.": [
+    "100 destinos útiles para tu trabajo y tu vida.",
+    "100 destinations utiles pour votre travail et votre vie.",
+    "١٠٠ وجهة مفيدة لعملك وحياتك.",
+  ],
+  "The right tool can change how far an idea goes.": [
+    "La herramienta adecuada puede llevar una idea más lejos.",
+    "Le bon outil peut mener une idée plus loin.",
+    "الأداة المناسبة قد تأخذ الفكرة إلى أبعد مدى.",
+  ],
+  "OPEN NEW POSSIBILITIES": [
+    "ABRE NUEVAS POSIBILIDADES",
+    "OUVREZ DE NOUVELLES POSSIBILITÉS",
+    "افتح آفاقًا جديدة",
+  ],
+  "Search apps, tools, or categories": [
+    "Busca aplicaciones, herramientas o categorías",
+    "Cherchez des applications, outils ou catégories",
+    "ابحث عن تطبيقات أو أدوات أو فئات",
+  ],
+  "No apps match this search.": [
+    "No hay aplicaciones que coincidan.",
+    "Aucune application trouvée.",
+    "لا توجد تطبيقات مطابقة.",
+  ],
+  "Official links open in a new tab. Sign in to each service on its own website.":
+    [
+      "Los enlaces oficiales se abren en otra pestaña. Inicia sesión en cada servicio en su sitio.",
+      "Les liens officiels s’ouvrent dans un nouvel onglet. Connectez-vous sur chaque site.",
+      "تفتح الروابط الرسمية في تبويب جديد. سجّل الدخول لكل خدمة على موقعها.",
+    ],
+  "No dated goals, events, or tasks yet.": [
+    "Aún no hay objetivos, eventos ni tareas con fecha.",
+    "Aucun objectif, événement ou tâche daté pour le moment.",
+    "لا توجد أهداف أو أحداث أو مهام محددة بتاريخ بعد.",
+  ],
+  "Alerts run while Royal is open. Upcoming dates remain visible here.": [
+    "Los avisos funcionan mientras Royal esté abierto. Las próximas fechas aparecen aquí.",
+    "Les alertes fonctionnent quand Royal est ouvert. Les dates à venir restent visibles ici.",
+    "تعمل التنبيهات أثناء فتح رويال. تظهر المواعيد القادمة هنا.",
+  ],
+  "Choose a photo that follows your Royal account.": [
+    "Elige una foto para tu cuenta Royal.",
+    "Choisissez une photo pour votre compte Royal.",
+    "اختر صورة ترافق حسابك في رويال.",
+  ],
+  "PNG, JPEG, or WebP · up to 300 KB": [
+    "PNG, JPEG o WebP · hasta 300 KB",
+    "PNG, JPEG ou WebP · jusqu’à 300 Ko",
+    "PNG أو JPEG أو WebP · حتى ٣٠٠ كيلوبايت",
+  ],
+  "Clear sky": ["Cielo despejado", "Ciel dégagé", "سماء صافية"],
+  "Partly cloudy": [
+    "Parcialmente nublado",
+    "Partiellement nuageux",
+    "غائم جزئيًا",
+  ],
+  Cloudy: ["Nublado", "Nuageux", "غائم"],
+  Rain: ["Lluvia", "Pluie", "مطر"],
+  Snow: ["Nieve", "Neige", "ثلج"],
+  AI: ["IA", "IA", "الذكاء الاصطناعي"],
+  Communication: ["Comunicación", "Communication", "التواصل"],
+  Development: ["Desarrollo", "Développement", "التطوير"],
+  Productivity: ["Productividad", "Productivité", "الإنتاجية"],
+  Design: ["Diseño", "Design", "التصميم"],
+  Learning: ["Aprendizaje", "Apprentissage", "التعلم"],
+  Media: ["Medios", "Médias", "الوسائط"],
+  Files: ["Archivos", "Fichiers", "الملفات"],
+  Planning: ["Planificación", "Planification", "التخطيط"],
+
+  "Find an app": [
+    "Buscar una aplicación",
+    "Trouver une application",
+    "ابحث عن تطبيق",
+  ],
+  "All categories": [
+    "Todas las categorías",
+    "Toutes les catégories",
+    "كل الفئات",
+  ],
+  "My favorites": ["Mis favoritos", "Mes favoris", "المفضلة"],
+  "Open ↗": ["Abrir ↗", "Ouvrir ↗", "افتح ↗"],
+  Reminders: ["Recordatorios", "Rappels", "التذكيرات"],
+  "Enable browser alerts": [
+    "Activar avisos",
+    "Activer les alertes",
+    "تفعيل التنبيهات",
+  ],
+  "Browser alerts enabled": [
+    "Avisos activados",
+    "Alertes activées",
+    "التنبيهات مفعلة",
+  ],
+  "Profile photo": ["Foto de perfil", "Photo de profil", "صورة الملف الشخصي"],
+  "Profile photo (optional)": [
+    "Foto de perfil (opcional)",
+    "Photo de profil (facultatif)",
+    "صورة الملف الشخصي (اختياري)",
+  ],
+  "Save photo": ["Guardar foto", "Enregistrer la photo", "احفظ الصورة"],
+  "WHAT IS COMING UP": ["LO QUE VIENE", "À VENIR", "ما القادم"],
+  "Live weather, wherever your day takes you.": [
+    "El tiempo en vivo, dondequiera que vayas.",
+    "La météo en direct, où que vous alliez.",
+    "الطقس المباشر أينما يأخذك يومك.",
+  ],
+
   "About Ameer": ["Sobre Ameer", "À propos d’Ameer", "عن أمير"],
   Settings: ["Ajustes", "Paramètres", "الإعدادات"],
   "Your workspace": [
@@ -794,7 +906,7 @@ window.royalLabel = (english) =>
   uiCopy[english]?.[localeIndex[settings.language]] || english;
 const originalCopy = new WeakMap();
 const ignoreUiCopy =
-  ".item, .news-item, .account-hero h2, .account-hero p, #codeText, #searchSources, #mapHolder, #galleryGrid, .saved-snippet strong, #oracleFact, script, style";
+  ".item, .news-item, .account-hero h2, .account-hero p, #codeText, #searchSources, #mapHolder, #galleryGrid, .saved-snippet strong, #oracleFact, #oracleReminders strong, script, style";
 function translateLiteral(text, language) {
   const trimmed = text.trim();
   if (!trimmed || language === "en") return text;
@@ -893,7 +1005,9 @@ function localizeRoyal() {
     }
   }
   if (Intl.DisplayNames) {
-    const displayNames = new Intl.DisplayNames([language], { type: "language" });
+    const displayNames = new Intl.DisplayNames([language], {
+      type: "language",
+    });
     document
       .querySelectorAll("#sourceLang option, #targetLang option")
       .forEach((option) => {

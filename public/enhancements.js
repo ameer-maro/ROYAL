@@ -1,0 +1,212 @@
+// Account photo, live Earth caption, and account-specific Oracle reminders.
+const royalPhotoUrl = () =>
+  `/api/auth/avatar?v=${encodeURIComponent(user?.id || "")}&t=${Date.now()}`;
+window.paintRoyalAvatar = function () {
+  const initial = (user?.username ||
+    settings.name ||
+    user?.email ||
+    "A")[0].toUpperCase();
+  for (const node of document.querySelectorAll(
+    ".top .avatar,.account-avatar",
+  )) {
+    node.textContent = initial;
+    if (user?.hasAvatar) {
+      const img = document.createElement("img");
+      img.src = royalPhotoUrl();
+      img.alt = "Your profile photo";
+      img.onerror = () => img.remove();
+      node.textContent = "";
+      node.append(img);
+    }
+  }
+};
+const readRoyalPhoto = (file) =>
+  new Promise((resolve, reject) => {
+    if (!file) return resolve(undefined);
+    if (
+      !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
+      file.size > 300000
+    )
+      return reject(
+        Error("Choose a PNG, JPEG, or WebP profile photo under 300 KB"),
+      );
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(Error("Could not read this photo"));
+    reader.readAsDataURL(file);
+  });
+window.royalSelectedPhoto = () =>
+  readRoyalPhoto(document.getElementById("authPhoto")?.files?.[0]);
+document.addEventListener("change", async (event) => {
+  if (event.target.id !== "authPhoto") return;
+  const preview = document.getElementById("authPhotoPreview");
+  try {
+    const data = await readRoyalPhoto(event.target.files[0]);
+    preview.hidden = !data;
+    preview.src = data || "";
+    document.getElementById("authError").textContent = "";
+  } catch (error) {
+    event.target.value = "";
+    preview.hidden = true;
+    document.getElementById("authError").textContent = error.message;
+  }
+});
+const previousRoyalRender = render;
+render = function () {
+  previousRoyalRender();
+  if (view === "account") {
+    const hero = document.querySelector(".account-hero");
+    hero?.insertAdjacentHTML(
+      "afterend",
+      '<section class="card panel photo-card"><div><h2>Profile photo</h2><p class="sub">Choose a photo that follows your Royal account.</p></div><form id="profilePhotoForm"><input id="profilePhoto" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose profile photo" required><button class="secondary">Save photo</button></form><p class="notice" id="photoResult" role="status">PNG, JPEG, or WebP · up to 300 KB</p></section>',
+    );
+    window.paintRoyalAvatar();
+  }
+  if (view === "weather") window.mountRoyalEarth?.();
+};
+document.addEventListener(
+  "submit",
+  async (event) => {
+    if (event.target.id !== "profilePhotoForm") return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const status = document.getElementById("photoResult");
+    status.textContent = "Saving photo…";
+    try {
+      const avatar = await readRoyalPhoto(
+        document.getElementById("profilePhoto").files[0],
+      );
+      await api("/api/auth/avatar", "PUT", { avatar });
+      user.hasAvatar = true;
+      window.paintRoyalAvatar();
+      status.textContent = "Profile photo saved to your account.";
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  },
+  true,
+);
+const weatherDescriptions = {
+  0: "Clear sky",
+  1: "Mainly clear",
+  2: "Partly cloudy",
+  3: "Cloudy",
+  45: "Fog",
+  48: "Freezing fog",
+  51: "Light drizzle",
+  53: "Drizzle",
+  55: "Heavy drizzle",
+  56: "Freezing drizzle",
+  57: "Freezing drizzle",
+  61: "Light rain",
+  63: "Rain",
+  65: "Heavy rain",
+  66: "Freezing rain",
+  67: "Heavy freezing rain",
+  71: "Light snow",
+  73: "Snow",
+  75: "Heavy snow",
+  77: "Snow grains",
+  80: "Rain showers",
+  81: "Rain showers",
+  82: "Heavy showers",
+  85: "Snow showers",
+  86: "Heavy snow showers",
+  95: "Thunderstorm",
+  96: "Thunderstorm",
+  99: "Thunderstorm",
+};
+window.updateRoyalEarth = (w) => {
+  const label = document.getElementById("earthWeather");
+  if (!label) return;
+  const c = w.current,
+    description = weatherDescriptions[c.weather_code] || "Current conditions";
+  label.innerHTML = `<strong>${esc(w.place)} · ${Math.round(c.temperature_2m)}°C</strong><span>${description} · Feels like ${Math.round(c.apparent_temperature)}°C</span><small>Live forecast by Open-Meteo</small>`;
+};
+const reminderTab = document.createElement("button");
+reminderTab.dataset.oracleTab = "reminders";
+reminderTab.setAttribute("role", "tab");
+reminderTab.setAttribute("aria-selected", "false");
+reminderTab.textContent = "Reminders";
+document.querySelector(".oracle-tabs").append(reminderTab);
+const reminderSection = document.createElement("section");
+reminderSection.className = "oracle-content";
+reminderSection.dataset.oracleSection = "reminders";
+reminderSection.hidden = true;
+reminderSection.innerHTML =
+  '<p class="oracle-kicker">WHAT IS COMING UP</p><div id="oracleReminders" class="oracle-reminders"></div><button id="oracleNotify" class="oracle-soft" type="button">Enable browser alerts</button><p class="oracle-hint">Alerts run while Royal is open. Upcoming dates remain visible here.</p>';
+document.querySelector(".oracle-foot").before(reminderSection);
+function royalDueItems() {
+  return items
+    .filter(
+      (i) =>
+        ["task", "event", "goal"].includes(i.kind) &&
+        i.status !== "done" &&
+        i.due &&
+        Number.isFinite(new Date(i.due).getTime()),
+    )
+    .sort((a, b) => new Date(a.due) - new Date(b.due));
+}
+function paintReminders() {
+  const box = document.getElementById("oracleReminders");
+  if (!box || !user) return;
+  const upcoming = royalDueItems()
+    .filter((i) => new Date(i.due).getTime() > Date.now() - 86400000)
+    .slice(0, 8);
+  box.innerHTML = upcoming.length
+    ? upcoming
+        .map(
+          (i) =>
+            `<div class="reminder-row"><span>${i.kind === "event" ? "▦" : i.kind === "goal" ? "◇" : "☑"}</span><div><strong>${esc(i.title)}</strong><small>${i.kind} · ${esc(niceDate(i.due))}</small></div></div>`,
+        )
+        .join("")
+    : '<p class="sub">No dated goals, events, or tasks yet.</p>';
+  const button = document.getElementById("oracleNotify");
+  button.hidden = !("Notification" in window) || !isSecureContext;
+  if (!button.hidden)
+    button.textContent =
+      Notification.permission === "granted"
+        ? "Browser alerts enabled"
+        : "Enable browser alerts";
+}
+reminderTab.addEventListener("click", paintReminders);
+document
+  .getElementById("oracleLauncher")
+  .addEventListener("click", () => setTimeout(paintReminders, 0));
+document.getElementById("oracleNotify").addEventListener("click", async () => {
+  if (!("Notification" in window)) return;
+  const permission = await Notification.requestPermission();
+  paintReminders();
+  if (permission === "granted") toast("Alerts enabled while Royal is open");
+});
+function checkRoyalReminders() {
+  if (
+    !user ||
+    !("Notification" in window) ||
+    Notification.permission !== "granted"
+  )
+    return;
+  const now = Date.now();
+  for (const item of royalDueItems()) {
+    const due = new Date(item.due).getTime(),
+      key = `royal-reminded:${user.id}:${item.id}:${item.due}`;
+    if (
+      due - now >= 0 &&
+      due - now <= 10 * 60000 &&
+      !sessionStorage.getItem(key)
+    ) {
+      try {
+        new Notification(`Royal · ${item.kind} coming up`, {
+          body: `${item.title} · ${niceDate(item.due)}`,
+          icon: "/royal-logo.webp",
+          tag: key,
+        });
+        sessionStorage.setItem(key, "1");
+      } catch {}
+    }
+  }
+}
+setInterval(() => {
+  paintReminders();
+  checkRoyalReminders();
+}, 60000);

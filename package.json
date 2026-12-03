@@ -1,1 +1,15 @@
-{"name":"ameer-workspace","version":"1.0.0","type":"module","scripts":{"start":"node server.js"},"dependencies":{"@neondatabase/serverless":"^1.0.2"}}
+{
+  "name": "ameer-workspace",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

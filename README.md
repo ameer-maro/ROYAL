@@ -2,13 +2,17 @@
 
 ![Animated Royal banner](docs/royal-banner.svg)
 
-Royal is a personal workspace for planning, creating, and staying informed. Its glass interface adapts to desktop and tablet screens, with moving sky details and a light, dark, or automatic system theme.
+Royal is a personal workspace for planning, creating, and staying informed. Its glass interface adapts to desktop, tablet, and mobile screens. Moving clouds, glowing stars, animated details, and seven themes give the workspace its own atmosphere.
 
-[See the dashboard](docs/images/dashboard.png) · [See the account page](docs/images/account.png) · [Ameer's portfolio](https://ameer-protofilo.vercel.app/)
+[See the dashboard](docs/images/dashboard.png) · [Meet Royal Oracle](docs/images/oracle.png) · [Explore Settings](docs/images/settings.png) · [Ameer's portfolio](https://ameer-protofilo.vercel.app/)
 
 ## A look inside
 
 ![Royal dashboard screenshot](docs/images/dashboard.png)
+
+![Royal Oracle on a tablet](docs/images/oracle.png)
+
+![Aurora theme and appearance settings](docs/images/settings.png)
 
 ![Royal account screenshot](docs/images/account.png)
 
@@ -24,9 +28,10 @@ Royal is a personal workspace for planning, creating, and staying informed. Its 
 | Research | Wikipedia summary, source links, and an image when the article has one. |
 | News | Live BBC World headlines on Home, cached briefly to avoid excessive requests. |
 | Code studio | Browser runner for JavaScript and HTML/CSS experiments. |
-| Settings | Display name, navigation language, default city, theme, and JSON data export. |
+| Royal Oracle | Corner companion with 50 curated facts, a 25-minute focus timer, task suggestions from open tasks, quick navigation, and Ctrl/⌘+K. It works without an AI service and does not claim to generate AI responses. |
+| Settings | Seven themes, expressive/calm/still motion, larger text, display name, navigation language, default city, and JSON data export. |
 
-The top navigation groups pages into Workspace, Tools, and Account. The new star-and-R logo is in [`public/logo.svg`](public/logo.svg).
+The top navigation groups pages into Workspace, Tools, and Account. The star-and-R logo is in [`public/logo.svg`](public/logo.svg). Motion respects the device's reduced-motion setting.
 
 ## Run locally
 
@@ -63,7 +68,9 @@ The Cloud preview is owner-only. The public weather, map, translation, research,
 ```text
 public/index.html       App shell
 public/app.js           Pages and interactions
-public/style.css        Responsive glass design
+public/style.css        Base responsive design
+public/experience.css   Themes, motion, Oracle, and visual details
+public/experience.js    Royal Oracle and its 50 facts
 public/logo.svg         Royal star mark
 server.js               API, accounts, SQLite, and service adapters
 api/index.js            Vercel Function API and Neon Postgres storage

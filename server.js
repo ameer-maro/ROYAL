@@ -88,7 +88,7 @@ const server = http.createServer(async (req,res) => {
     }
     if(url.pathname==='/api/settings'){
       if(req.method==='GET') return json(res,200,Object.fromEntries(db.prepare('SELECT key,value FROM user_settings WHERE user_id=?').all(user.id).map(r=>[r.key,r.value])));
-      if(req.method==='PUT'){const b=await readBody(req); for(const [key,value] of Object.entries(b)){if(['name','language','theme','city'].includes(key)) db.prepare('INSERT INTO user_settings(user_id,key,value) VALUES (?,?,?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value').run(user.id,key,clean(value).slice(0,100));} return json(res,200,{ok:true});}
+      if(req.method==='PUT'){const b=await readBody(req); for(const [key,value] of Object.entries(b)){if(['name','language','theme','city','motion','typeScale'].includes(key)) db.prepare('INSERT INTO user_settings(user_id,key,value) VALUES (?,?,?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value').run(user.id,key,clean(value).slice(0,100));} return json(res,200,{ok:true});}
     }
     if(url.pathname==='/api/gallery'){
       if(req.method==='GET')return json(res,200,db.prepare('SELECT id,name,mime,created FROM gallery WHERE owner_id=? ORDER BY created DESC').all(user.id));

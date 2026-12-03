@@ -141,6 +141,7 @@ const navOrder = [
   "code",
   "search",
   "image",
+  "cyber",
   "about",
   "settings",
 ];
@@ -181,7 +182,7 @@ $("#nav").insertAdjacentHTML(
 );
 const groupViews = {
   workspace: ["home", "tasks", "notes", "events", "projects"],
-  tools: ["weather", "translate", "code", "search", "apps", "explore", "gallery", "about"],
+  tools: ["weather", "translate", "code", "search", "apps", "explore", "gallery", "about", "cyber"],
   account: ["account", "settings"],
 };
 function showGroup(group) {

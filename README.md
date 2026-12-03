@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/royal-blue-logo.webp" width="160" alt="Blue Royal crown and R logo"/>
+<img src="public/royal-logo.png" width="160" alt="Transparent crowned Royal R logo"/>
 
 <img src="docs/royal-banner.svg" width="100%" alt="Original animated Royal banner"/>
 
@@ -24,6 +24,8 @@ A personal workspace for planning, creating, exploring and staying informed.
 
 [Saved code preview](docs/images/code-studio.png) · [Translator preview](docs/images/translator.png) · [3D Earth preview](docs/images/weather-earth.png) · [Apps library preview](docs/images/apps-library.png)
 
+[Explore preview](docs/images/explore.png) · [Drawing notes preview](docs/images/notes-drawing.png)
+
 </div>
 
 ---
@@ -45,9 +47,12 @@ mindmap
         Projects
         Goals
       Notes
+        Drawing with Apple Pencil, touch or mouse
       Events
       Monthly calendar
     Explore
+      Searchable Wikimedia image discovery
+      Save images to private gallery
       World news with article images
       Apps library with 100 icons
       Clock with world times
@@ -87,11 +92,12 @@ mindmap
 
 | Module          | What it offers                                                                               | Why it matters                      |
 | --------------- | -------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Home            | Workspace overview, original sky artwork and BBC World headlines with images                 | Start the day with useful context   |
+| Home            | Workspace overview, original sky artwork and hourly BBC World headlines with images          | Start the day with useful context   |
 | Plans           | Account-owned tasks, projects and goals in one searchable section                            | Turn objectives into action         |
-| Notes           | Personal written information                                                                 | Capture ideas and reminders         |
+| Notes           | Written notes with a drawing canvas for touch, mouse, or Apple Pencil                        | Capture ideas visually              |
+| Explore         | Live image search across 30 curated topics and free search, with source links and gallery saving | Discover and collect inspiration |
 | Calendar        | Monthly view and events                                                                      | Plan around important dates         |
-| Gallery         | Private image uploads and PNG, JPG or WebP downloads                                         | Keep visual assets accessible       |
+| Gallery         | Private uploads, saved Explore images, source links and PNG, JPG or WebP downloads           | Keep visual assets accessible       |
 | Weather and GPS | Current weather, draggable 3D Earth, three-day forecast and OpenStreetMap location           | Understand local conditions         |
 | Apps library    | 100 official links with locally stored icons, search, filters and account-saved favorites    | Reach useful services quickly       |
 | Clock           | Timer, stopwatch with laps, account-saved alarms and four world clocks                       | Focus and keep appointments visible |
@@ -288,7 +294,7 @@ ROYAL/
 │   ├── section-art.js   # Illustrated quote banners
 │   ├── localization.js  # English, Spanish, French and Arabic UI
 │   ├── facts-localized.js # Royal Oracle facts in four languages
-│   ├── royal-logo.webp  # Crowned R used across the site
+│   ├── royal-logo.png  # Crowned R used across the site
 │   └── logo.svg         # Previous logo (retained for reference)
 ├── api/
 │   └── index.js         # Vercel API and Neon storage

@@ -1041,6 +1041,19 @@ Object.assign(uiCopy, {
   "New York": ["Nueva York", "New York", "نيويورك"],
   Tokyo: ["Tokio", "Tokyo", "طوكيو"],
 });
+Object.assign(uiCopy, {
+  Explore: ['Explorar','Explorer','استكشف'],
+  'Ideas are everywhere.': ['Las ideas están en todas partes.','Les idées sont partout.','الأفكار في كل مكان.'],
+  'EXPLORE THE WORLD': ['EXPLORA EL MUNDO','EXPLOREZ LE MONDE','استكشف العالم'],
+  'Save to Gallery': ['Guardar en la galería','Enregistrer dans la galerie','احفظ في المعرض'],
+  'Load more images': ['Cargar más imágenes','Charger plus d’images','عرض المزيد من الصور'],
+  'Source ↗': ['Fuente ↗','Source ↗','المصدر ↗'],
+  'Creator & license ↗': ['Autor y licencia ↗','Auteur et licence ↗','المنشئ والترخيص ↗'],
+  'Sketch in this note': ['Dibuja en esta nota','Dessinez dans cette note','ارسم في هذه الملاحظة'],
+  'Draw with a finger, mouse, or Apple Pencil': ['Dibuja con el dedo, ratón o Apple Pencil','Dessinez au doigt, à la souris ou avec Apple Pencil','ارسم بإصبعك أو الفأرة أو قلم آبل'],
+  Pen: ['Lápiz','Stylo','قلم'], Eraser: ['Borrador','Gomme','ممحاة'], Undo: ['Deshacer','Annuler','تراجع'], Clear: ['Borrar','Effacer','مسح'],
+  'BBC News · refreshes hourly': ['BBC News · se actualiza cada hora','BBC News · actualités chaque heure','بي بي سي · تحديث كل ساعة'],
+});
 const localeIndex = { es: 0, fr: 1, ar: 2 };
 window.royalLabel = (english) =>
   uiCopy[english]?.[localeIndex[settings.language]] || english;

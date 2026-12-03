@@ -179,7 +179,7 @@ $("#nav").insertAdjacentHTML(
 );
 const groupViews = {
   workspace: ["home", "tasks", "notes", "events", "projects"],
-  tools: ["weather", "translate", "code", "search", "apps", "gallery", "about"],
+  tools: ["weather", "translate", "code", "search", "apps", "explore", "gallery", "about"],
   account: ["account", "settings"],
 };
 function showGroup(group) {
@@ -196,7 +196,7 @@ document.querySelector(".brand strong").textContent = "ROYAL";
 function authScreen() {
   document.body.classList.add("auth-mode");
   $("#content").innerHTML =
-    `<div class="auth-screen"><div class="auth-card card"><img src="/royal-logo.webp" alt="Royal crowned R logo" width="62"><div class="eyebrow">ROYAL WORKSPACE</div><h1>Welcome to Royal</h1><p class="sub">Your plans, notes, and memories in one place.</p><div class="auth-tabs"><button id="showLogin" class="secondary">Sign in</button><button id="showRegister" class="secondary">Create account</button></div><form id="authForm"><input type="hidden" id="authMode" value="login"><label id="usernameLabel">Unique username<input id="authUsername" pattern="[a-zA-Z0-9_]{3,24}" minlength="3" maxlength="24" autocomplete="username" placeholder="your_name"></label><label id="authPhotoLabel" hidden>Profile photo (optional)<input id="authPhoto" type="file" accept="image/png,image/jpeg,image/webp"><small>PNG, JPEG, or WebP · up to 300 KB</small><img id="authPhotoPreview" class="photo-preview" alt="" hidden></label><label>Email or username<input id="authEmail" required autocomplete="username"></label><label>Password<input id="authPassword" type="password" required minlength="10" autocomplete="current-password"></label><button class="primary" id="authSubmit">Sign in</button></form><p id="authError" role="alert"></p></div></div>`;
+    `<div class="auth-screen"><div class="auth-card card"><img src="/royal-logo.png" alt="Royal crowned R logo" width="62"><div class="eyebrow">ROYAL WORKSPACE</div><h1>Welcome to Royal</h1><p class="sub">Your plans, notes, and memories in one place.</p><div class="auth-tabs"><button id="showLogin" class="secondary">Sign in</button><button id="showRegister" class="secondary">Create account</button></div><form id="authForm"><input type="hidden" id="authMode" value="login"><label id="usernameLabel">Unique username<input id="authUsername" pattern="[a-zA-Z0-9_]{3,24}" minlength="3" maxlength="24" autocomplete="username" placeholder="your_name"></label><label id="authPhotoLabel" hidden>Profile photo (optional)<input id="authPhoto" type="file" accept="image/png,image/jpeg,image/webp"><small>PNG, JPEG, or WebP · up to 300 KB</small><img id="authPhotoPreview" class="photo-preview" alt="" hidden></label><label>Email or username<input id="authEmail" required autocomplete="username"></label><label>Password<input id="authPassword" type="password" required minlength="10" autocomplete="current-password"></label><button class="primary" id="authSubmit">Sign in</button></form><p id="authError" role="alert"></p></div></div>`;
   setAuthMode("login");
 }
 function setAuthMode(mode) {
@@ -304,7 +304,10 @@ function header(title, sub, button) {
   return `<div class="page-head"><div><h1>${title}</h1><p class="sub">${sub}</p></div>${button ? `<button class="primary" data-add="${button}">+ New ${button}</button>` : ""}</div>`;
 }
 function itemHTML(i) {
-  return `<div class="item"><input class="check" type="checkbox" data-check="${i.id}" ${i.status === "done" ? "checked" : ""} aria-label="Complete ${esc(i.title)}"><div class="grow"><strong style="${i.status === "done" ? "text-decoration:line-through;opacity:.6" : ""}">${esc(i.title)}</strong>${i.body ? `<p>${esc(i.body)}</p>` : ""}<small>${i.due ? niceDate(i.due) + " · " : ""}${i.kind.toUpperCase()}</small></div><div class="item-actions"><button data-edit="${i.id}" title="Edit">✎</button><button data-delete="${i.id}" title="Delete">✕</button></div></div>`;
+  const note = i.kind === "note" ? window.royalNoteDrawing?.parse(i.body) : null;
+  const details = note ? note.text : i.body;
+  const drawing = note?.drawingId && /^[a-f0-9-]{36}$/.test(note.drawingId) ? `<img class="note-preview" src="/api/gallery/${note.drawingId}/image" alt="Drawing in ${esc(i.title)}" loading="lazy">` : "";
+  return `<div class="item"><input class="check" type="checkbox" data-check="${i.id}" ${i.status === "done" ? "checked" : ""} aria-label="Complete ${esc(i.title)}"><div class="grow"><strong style="${i.status === "done" ? "text-decoration:line-through;opacity:.6" : ""}">${esc(i.title)}</strong>${details ? `<p>${esc(details)}</p>` : ""}${drawing}<small>${i.due ? niceDate(i.due) + " · " : ""}${i.kind.toUpperCase()}</small></div><div class="item-actions"><button data-edit="${i.id}" title="Edit">✎</button><button data-delete="${i.id}" title="Delete">✕</button></div></div>`;
 }
 function listHTML(arr, empty = "Nothing here yet. Add your first item.") {
   return arr.length
@@ -316,7 +319,7 @@ function home() {
     events = items
       .filter((i) => i.kind === "event" && i.status === "open")
       .sort((a, b) => a.due.localeCompare(b.due));
-  return `<div class="page"><section class="hero"><div><div class="eyebrow">WELCOME TO ROYAL</div><h1>Everything in its place.<br>Every day with purpose.</h1><p>Plan your days, keep your ideas, and move your work forward.</p><button class="primary" data-add="task">+ Plan something</button><p class="hero-quote">“Small steps create great things.”</p></div><img class="mark hero-logo" src="/royal-logo.webp" alt="" aria-hidden="true"></section><div class="stats"><div class="card stat"><small>Open tasks</small><strong>${open.length}</strong><em>Keep moving</em></div><div class="card stat"><small>Projects</small><strong>${items.filter((i) => i.kind === "project").length}</strong><em>In your workspace</em></div><div class="card stat"><small>Goals</small><strong>${items.filter((i) => i.kind === "goal").length}</strong><em>What matters</em></div><div class="card stat"><small>Events</small><strong>${events.length}</strong><em>On your calendar</em></div></div><div class="grid2"><div class="card panel"><div class="panel-head"><h2>What’s next</h2><button class="link" data-view="tasks">View all</button></div>${listHTML(open.slice(0, 5), "No open tasks. Add one when you are ready.")}</div><div class="card panel"><div class="panel-head"><h2>Upcoming events</h2><button class="link" data-view="events">Calendar</button></div>${listHTML(events.slice(0, 4), "No events scheduled yet.")}</div></div><div class="card panel" style="margin-top:20px"><div class="panel-head"><h2>Quick access</h2></div><div class="quick"><button data-add="note"><b>▤</b>New note<br><small>Capture a thought</small></button><button data-add="goal"><b>◇</b>New goal<br><small>Set a direction</small></button><button data-view="weather"><b>☀</b>Weather & GPS<br><small>See local conditions</small></button><button data-view="clock"><b>◷</b>Clock<br><small>Timer and alarms</small></button></div></div></div>`;
+  return `<div class="page"><section class="hero"><div><div class="eyebrow">WELCOME TO ROYAL</div><h1>Everything in its place.<br>Every day with purpose.</h1><p>Plan your days, keep your ideas, and move your work forward.</p><button class="primary" data-add="task">+ Plan something</button><p class="hero-quote">“Small steps create great things.”</p></div><img class="mark hero-logo" src="/royal-logo.png" alt="" aria-hidden="true"></section><div class="stats"><div class="card stat"><small>Open tasks</small><strong>${open.length}</strong><em>Keep moving</em></div><div class="card stat"><small>Projects</small><strong>${items.filter((i) => i.kind === "project").length}</strong><em>In your workspace</em></div><div class="card stat"><small>Goals</small><strong>${items.filter((i) => i.kind === "goal").length}</strong><em>What matters</em></div><div class="card stat"><small>Events</small><strong>${events.length}</strong><em>On your calendar</em></div></div><div class="grid2"><div class="card panel"><div class="panel-head"><h2>What’s next</h2><button class="link" data-view="tasks">View all</button></div>${listHTML(open.slice(0, 5), "No open tasks. Add one when you are ready.")}</div><div class="card panel"><div class="panel-head"><h2>Upcoming events</h2><button class="link" data-view="events">Calendar</button></div>${listHTML(events.slice(0, 4), "No events scheduled yet.")}</div></div><div class="card panel" style="margin-top:20px"><div class="panel-head"><h2>Quick access</h2></div><div class="quick"><button data-add="note"><b>▤</b>New note<br><small>Capture a thought</small></button><button data-add="goal"><b>◇</b>New goal<br><small>Set a direction</small></button><button data-view="weather"><b>☀</b>Weather & GPS<br><small>See local conditions</small></button><button data-view="clock"><b>◷</b>Clock<br><small>Timer and alarms</small></button></div></div></div>`;
 }
 function collection(v) {
   const k = kindOf[v],
@@ -449,7 +452,7 @@ function render() {
   if (view === "home") {
     c.querySelector(".page").insertAdjacentHTML(
       "beforeend",
-      '<section class="card panel news-panel"><div class="panel-head"><h2>World news</h2><small>BBC News · updated regularly</small></div><div id="newsList" class="news-list"><p class="sub">Loading headlines...</p></div></section>',
+      '<section class="card panel news-panel"><div class="panel-head"><h2>World news</h2><small>BBC News · refreshes hourly</small></div><div id="newsList" class="news-list"><p class="sub">Loading headlines...</p></div></section>',
     );
     loadNews();
   }
@@ -488,6 +491,7 @@ async function loadNews() {
     if (box.isConnected) box.textContent = "News is temporarily unavailable.";
   }
 }
+setInterval(() => { if (view === 'home' && user) loadNews(); }, 3600000);
 async function showWeather(city) {
   const box = $("#weatherResult");
   box.textContent = "Loading weather...";
@@ -520,7 +524,7 @@ async function loadGallery() {
     ? gallery
         .map(
           (g) =>
-            `<figure><img src="/api/gallery/${g.id}/image" alt="${esc(g.name)}"><figcaption>${esc(g.name)} <button type="button" data-photo-delete="${g.id}" aria-label="Delete ${esc(g.name)}">✕</button></figcaption><div class="gallery-download"><select aria-label="Download format" data-photo-format="${g.id}"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="webp">WebP</option></select><button type="button" class="secondary" data-photo-download="${g.id}">Download</button></div></figure>`,
+            `<figure><img src="/api/gallery/${g.id}/image" alt="${esc(g.name)}"><figcaption>${esc(g.name)} <button type="button" data-photo-delete="${g.id}" aria-label="Delete ${esc(g.name)}">✕</button></figcaption>${g.source ? `<a class="gallery-source" href="${esc(g.source)}" target="_blank" rel="noopener noreferrer">Creator & license ↗</a>` : ''}<div class="gallery-download"><select aria-label="Download format" data-photo-format="${g.id}"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="webp">WebP</option></select><button type="button" class="secondary" data-photo-download="${g.id}">Download</button></div></figure>`,
         )
         .join("")
     : '<p class="sub">No images yet. Add your first one above.</p>';
@@ -531,13 +535,15 @@ function openEditor(kind, id) {
   $("#formKind").textContent = (id ? "EDIT " : "NEW ") + kind.toUpperCase();
   $("#formHeading").textContent = id ? "Edit " + kind : "Create " + kind;
   $("#itemTitle").value = item?.title || "";
-  $("#itemBody").value = item?.body || "";
+  const note = kind === "note" ? window.royalNoteDrawing?.parse(item?.body || "") : null;
+  $("#itemBody").value = note ? note.text : item?.body || "";
   $("#itemDue").value = item?.due || "";
   $("#dueLabel").style.display = ["event", "task", "goal"].includes(kind)
     ? "flex"
     : "none";
   $("#editor").dataset.kind = kind;
   $("#editor").showModal();
+  window.royalNoteDrawing?.open(kind === "note", note?.drawingId || null);
 }
 async function showMap(place) {
   const holder = $("#mapHolder");
@@ -676,6 +682,7 @@ document.addEventListener("submit", async (e) => {
           body: $("#itemBody").value,
           due: $("#itemDue").value,
         };
+      if (kind === "note") body.body = await window.royalNoteDrawing.save(body.body, body.title);
       await api(
         editing ? "/api/items/" + editing : "/api/items",
         editing ? "PATCH" : "POST",
@@ -759,7 +766,7 @@ $("#today").textContent = new Date().toLocaleDateString(undefined, {
 load().catch((e) => {
   document.body.classList.add("auth-mode");
   $("#content").innerHTML =
-    `<div class="auth-screen"><div class="auth-card card"><img src="/royal-logo.webp" alt="Royal crowned R logo" width="62"><h1>Royal is temporarily unavailable</h1><p class="sub">${esc(e.message)}. Please try again shortly.</p><button class="primary" id="retryLoad">Try again</button></div></div>`;
+    `<div class="auth-screen"><div class="auth-card card"><img src="/royal-logo.png" alt="Royal crowned R logo" width="62"><h1>Royal is temporarily unavailable</h1><p class="sub">${esc(e.message)}. Please try again shortly.</p><button class="primary" id="retryLoad">Try again</button></div></div>`;
 });
 document.addEventListener(
   "click",
@@ -777,6 +784,10 @@ document.addEventListener(
       authScreen();
     }
     if (b.dataset.photoDelete) {
+      if (items.some(i => i.kind === 'note' && window.royalNoteDrawing?.parse(i.body).drawingId === b.dataset.photoDelete)) {
+        toast('This image belongs to a note. Remove the sketch from the note first.');
+        return;
+      }
       if (!confirm("Delete this image?")) return;
       await api("/api/gallery/" + b.dataset.photoDelete, "DELETE");
       await loadGallery();

@@ -198,7 +198,7 @@ function checkRoyalReminders() {
       try {
         new Notification(`Royal · ${item.kind} coming up`, {
           body: `${item.title} · ${niceDate(item.due)}`,
-          icon: "/royal-logo.webp",
+          icon: "/royal-logo.png",
           tag: key,
         });
         sessionStorage.setItem(key, "1");

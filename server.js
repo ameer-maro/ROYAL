@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
+import { searchCommons, commonsImageUrl, commonsSourceUrl, imageMime } from './explore-service.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const db = new DatabaseSync(process.env.ROYAL_DB_PATH||path.join(root, 'workspace.sqlite'));
@@ -16,6 +17,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY,email TEXT UNIQUE
 CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL,expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS user_settings (user_id TEXT NOT NULL,key TEXT NOT NULL,value TEXT NOT NULL,PRIMARY KEY(user_id,key));
 CREATE TABLE IF NOT EXISTS gallery (id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,name TEXT NOT NULL,mime TEXT NOT NULL,data TEXT NOT NULL,created TEXT NOT NULL);`);
+if(!db.prepare('PRAGMA table_info(gallery)').all().some(c=>c.name==='source')) db.exec("ALTER TABLE gallery ADD COLUMN source TEXT NOT NULL DEFAULT ''");
 if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='username'))db.exec('ALTER TABLE users ADD COLUMN username TEXT');
 db.exec("UPDATE users SET username='user_'||substr(replace(id,'-',''),1,12) WHERE username IS NULL OR username=''");
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON users(lower(username))');
@@ -116,14 +118,25 @@ const server = http.createServer(async (req,res) => {
       if(req.method==='PUT'){const b=await readBody(req); for(const [key,value] of Object.entries(b)){if(['name','language','theme','city','motion','typeScale','appFavorites'].includes(key)) db.prepare('INSERT INTO user_settings(user_id,key,value) VALUES (?,?,?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value').run(user.id,key,clean(value).slice(0,key==='appFavorites'?2000:100));} return json(res,200,{ok:true});}
     }
     if(url.pathname==='/api/gallery'){
-      if(req.method==='GET')return json(res,200,db.prepare('SELECT id,name,mime,created FROM gallery WHERE owner_id=? ORDER BY created DESC').all(user.id));
+      if(req.method==='GET')return json(res,200,db.prepare('SELECT id,name,mime,created,source FROM gallery WHERE owner_id=? ORDER BY created DESC').all(user.id));
       if(req.method==='POST'){const b=await readBody(req),name=clean(b.name).slice(0,120),data=String(b.data||''),match=data.match(/^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=]+)$/);if(!match||data.length>850000)return json(res,400,{error:'Choose a PNG, JPEG, WebP, or GIF under 600 KB'});const item={id:crypto.randomUUID(),name:name||'Untitled image',mime:match[1],created:new Date().toISOString()};db.prepare('INSERT INTO gallery(id,owner_id,name,mime,data,created) VALUES (?,?,?,?,?,?)').run(item.id,user.id,item.name,item.mime,data,item.created);return json(res,201,item)}
     }
+    if(url.pathname==='/api/explore'&&req.method==='GET')return json(res,200,await searchCommons(url.searchParams.get('topic'),url.searchParams.get('offset'),publicJson));
+    if(url.pathname==='/api/gallery/import'&&req.method==='POST'){
+      const b=await readBody(req),imageUrl=commonsImageUrl(b.image),source=commonsSourceUrl(b.source);
+      if(!imageUrl||!source)return json(res,400,{error:'Choose an image from Wikimedia Commons'});
+      const output=await runFile('curl',['-fsS','--max-time','15','--max-filesize','600000',imageUrl],{encoding:'buffer',maxBuffer:650000});
+      const bytes=output.stdout,mime=imageMime(bytes);
+      if(!mime||bytes.length>600000)return json(res,400,{error:'This image is too large to save'});
+      const item={id:crypto.randomUUID(),name:clean(b.name).slice(0,120)||'Explore image',mime,created:new Date().toISOString(),source};
+      db.prepare('INSERT INTO gallery(id,owner_id,name,mime,data,created,source) VALUES (?,?,?,?,?,?,?)').run(item.id,user.id,item.name,mime,`data:${mime};base64,${bytes.toString('base64')}`,item.created,source);
+      return json(res,201,item);
+    }
     if(url.pathname==='/api/news'&&req.method==='GET'){
-      if(Date.now()-newsCache.at<600000&&newsCache.items.length)return json(res,200,{items:newsCache.items,source:'BBC News'});
+      if(Date.now()-newsCache.at<3600000&&newsCache.items.length)return json(res,200,{items:newsCache.items,source:'BBC News',updatedAt:new Date(newsCache.at).toISOString()});
       const xml=(await runFile('curl',['-fsSL','--max-time','12','https://feeds.bbci.co.uk/news/world/rss.xml'],{maxBuffer:2_000_000})).stdout;
       const items=parseNews(xml);
-      newsCache={at:Date.now(),items};return json(res,200,{items,source:'BBC News'});
+      newsCache={at:Date.now(),items};return json(res,200,{items,source:'BBC News',updatedAt:new Date(newsCache.at).toISOString()});
     }
     const photo=url.pathname.match(/^\/api\/gallery\/([a-f0-9-]+)(\/image)?$/);
     if(photo){const row=db.prepare('SELECT * FROM gallery WHERE id=? AND owner_id=?').get(photo[1],user.id);if(!row)return json(res,404,{error:'Not found'});if(photo[2]&&req.method==='GET'){res.writeHead(200,{'content-type':row.mime,'cache-control':'private, max-age=3600'});return res.end(Buffer.from(row.data.split(',')[1],'base64'))}if(req.method==='DELETE'){db.prepare('DELETE FROM gallery WHERE id=? AND owner_id=?').run(row.id,user.id);return json(res,200,{ok:true})}}

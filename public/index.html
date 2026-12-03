@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#eaf2ff" />
     <title>Royal — Your workspace</title>
-    <link rel="icon" type="image/webp" href="/royal-logo.webp" />
-    <link rel="apple-touch-icon" href="/royal-logo.webp" />
+    <link rel="icon" type="image/png" href="/royal-logo.png" />
+    <link rel="apple-touch-icon" href="/royal-logo.png" />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/experience.css" />
   </head>
@@ -14,8 +14,13 @@
     <div class="shell">
       <aside class="side">
         <div class="brand">
-          <img src="/royal-logo.webp" alt="Royal crowned R logo" />
-          <div><strong>ROYAL</strong><small>YOUR WORKSPACE</small></div>
+          <img src="/royal-logo.png" alt="Royal crowned R logo" />
+          <div><strong>ROYAL</strong><small id="breadcrumbs">YOUR WORKSPACE</small></div>
+        </div>
+        <div class="top-actions">
+          <span id="today"></span>
+          <button class="icon-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">◐</button>
+          <div class="avatar">A</div>
         </div>
         <div class="side-label">WORKSPACE</div>
         <nav id="nav">
@@ -39,16 +44,6 @@
         </div>
       </aside>
       <main>
-        <header class="top">
-          <div id="breadcrumbs">WORKSPACE / OVERVIEW</div>
-          <div class="top-actions">
-            <span id="today"></span
-            ><button class="icon-btn" id="themeToggle" title="Toggle theme">
-              ◐
-            </button>
-            <div class="avatar">A</div>
-          </div>
-        </header>
         <div id="content"></div>
       </main>
     </div>
@@ -94,6 +89,8 @@
     <script src="/plans.js"></script>
     <script src="/enhancements.js"></script>
     <script src="/clock.js"></script>
+    <script src="/note-drawing.js"></script>
+    <script src="/explore.js"></script>
     <script src="/earth.bundle.js"></script>
   </body>
 </html>

@@ -226,7 +226,7 @@ function signalClock(title, body) {
   } catch {}
   if ("Notification" in window && Notification.permission === "granted") {
     try {
-      new Notification(title, { body, icon: "/royal-logo.webp" });
+      new Notification(title, { body, icon: "/royal-logo.png" });
     } catch {}
   }
 }

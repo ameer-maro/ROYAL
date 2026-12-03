@@ -33,6 +33,7 @@ const names = {
   about: "About Ameer",
   account: "Account",
   settings: "Settings",
+  cyber: "Cyber Surfer",
 };
 const languages = {
   en: "English",
@@ -161,6 +162,7 @@ function localizeNav() {
 }
 $('#nav button[data-view="map"]').remove();
 $('#nav button[data-view="image"]').remove();
+$('#nav').append('<button data-view="cyber">▰ <span>Cyber Surfer</span></button>');
 $("#nav").insertAdjacentHTML(
   "beforeend",
   '<button data-view="weather">☀ <span>Weather & GPS</span></button><button data-view="gallery">▧ <span>Gallery</span></button><button data-view="about">✦ <span>About Ameer</span></button>',
@@ -405,7 +407,7 @@ function toolsView(v) {
   if (v === "gallery")
     body = `<div class="card"><h2>Your gallery</h2><p class="sub">Upload and organize your own images. Each image is stored in your account.</p><form id="galleryForm"><input id="galleryFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required><input id="galleryName" placeholder="Image name" maxlength="120"><button class="primary">Add image</button></form><p class="notice">PNG, JPEG, WebP or GIF, up to 600 KB each.</p><div id="galleryGrid" class="gallery-grid"></div></div>`;
   if (v === "about")
-    body = `<div class="card"><div class="eyebrow">AMEER THE PRINCE</div><h2>About Ameer</h2><p>Explore Ameer’s portfolio and learn more about his work.</p><a class="primary" href="https://ameer-protofilo.vercel.app/" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none">Open Ameer’s portfolio</a><p class="notice" style="margin-top:18px">This opens the portfolio you provided in a new tab.</p></div>`;
+    body = `<div class="card"><div class="eyebrow">AMEER THE PRINCE</div><h2>About Ameer</h2><p>Explore Ameer’s portfolio and projects.</p><div class="about-links"><a class="primary" href="https://ameer-protofilo.vercel.app/" target="_blank" rel="noopener noreferrer">Portfolio ↗</a><a class="secondary" href="https://github.com/ameer-maro" target="_blank" rel="noopener noreferrer">GitHub: ameer-maro ↗</a><a class="secondary" href="https://github.com/ameer-maro/ROYAL" target="_blank" rel="noopener noreferrer">Royal repository ↗</a></div></div>`;
   if (v === "code")
     body = `<div class="card"><h2>Code runner</h2><p class="sub">Choose JavaScript or HTML/CSS and run it in an isolated browser frame.</p><label>Language <select id="codeLanguage"><option value="js">JavaScript</option><option value="html">HTML & CSS</option></select></label><textarea class="codearea" id="codeText" spellcheck="false">const message = 'Hello, Royal!';\nconsole.log(message);\nconsole.log(2 + 2);</textarea><button class="primary" id="runCode" style="margin-top:12px">Run code</button><div class="result" id="codeOutput">Output will appear here.</div><p class="notice">This browser runner supports JavaScript and HTML/CSS. Other languages need a separate sandbox service.</p></div>`;
   if (v === "search")
@@ -459,7 +461,8 @@ function render() {
         ? collection(view)
         : view === "settings"
           ? settingsView()
-          : view === "account"
+    : view === "cyber" ? `<div class="page"><div class="page-head"><div><h1>Cyber Surfer</h1><p class="sub">Ride the neon course.</p></div></div></div>`
+    : view === "account"
             ? accountView()
             : toolsView(view);
   if (view === "home") {

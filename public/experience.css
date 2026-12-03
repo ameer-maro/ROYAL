@@ -1057,6 +1057,19 @@ body[data-motion="off"] *::after {
 .cyber-leaderboard ol { list-style:decimal; padding-left:25px; }
 .cyber-leaderboard li { padding:8px 3px; }
 .cyber-leaderboard li span { margin-right:16px; }
+.cyber-difficulty { display:flex; align-items:center; gap:7px; justify-content:flex-end; color:var(--muted); font-size:11px; }
+.cyber-difficulty select { padding:6px 9px; border-radius:9px; }
+.cyber-top>div:nth-child(2) { display:grid; gap:8px; }
+.cyber-track { background:repeating-linear-gradient(0deg,transparent 0 44px,#ffffff14 45px 46px),linear-gradient(135deg,#111b35,#263c66 55%,#111b35); }
+.cyber-track::before { content:""; position:absolute; inset:0; opacity:.28; background:repeating-linear-gradient(0deg,transparent 0 45px,#81cfff44 46px 49px); background-position-y:var(--ride,0); }
+.cyber-player { bottom:12%; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; color:#e7f4ff; font-size:38px; text-shadow:0 0 10px #68cbff,0 0 28px #3297ff; }
+.cyber-obstacle { height:40px; width:54px; border:1px solid #ffb887; clip-path:polygon(50% 0,100% 100%,0 100%); border-radius:0; }
+.cyber-touch-controls { display:none; justify-content:space-between; gap:12px; }
+.cyber-touch-controls button { width:50%; min-height:48px; border:1px solid var(--line); border-radius:12px; background:var(--surface); font-size:22px; }
+.cyber-leaderboard li { display:flex; gap:14px; align-items:center; }
+.cyber-leaderboard li span { flex:1; margin:0; }
+.cyber-leaderboard li small { color:var(--muted); }
+@media(max-width:650px) { .cyber-track { height:290px; } .cyber-touch-controls { display:flex; } .cyber-top { align-items:flex-start; } .cyber-avatar-select { flex-wrap:wrap; justify-content:flex-end; } }
 .about-links { display:flex; gap:10px; flex-wrap:wrap; }
 
 /* Page artwork and saved code workspace */

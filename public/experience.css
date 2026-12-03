@@ -229,6 +229,34 @@ body.dark .sky-stars {
   position: relative;
   z-index: 1;
 }
+main {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 72px);
+}
+#content { flex: 1; }
+.royal-footer {
+  width: min(100% - 32px, 1180px);
+  margin: 40px auto 24px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px #243c6c12, inset 0 1px #ffffff80;
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: .02em;
+}
+.royal-footer-mark { color: var(--gold); font-size: 15px; }
+.royal-footer a { color: var(--ink); font-weight: 700; text-decoration: none; }
+.royal-footer a:hover, .royal-footer a:focus-visible { color: var(--gold); text-decoration: underline; }
 body::before {
   opacity: 0.3;
 }

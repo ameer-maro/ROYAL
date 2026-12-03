@@ -2339,6 +2339,8 @@ body.dark .card, body[data-theme="midnight"] .card, body[data-theme="aurora"] .c
 .guest-entry { display:grid; gap:8px; margin-top:22px; padding-top:18px; border-top:1px solid var(--line); text-align:center; }
 .guest-entry small { color:var(--muted); }
 .guest-entry .secondary { border-radius:14px; padding:12px; }
+.account-hero .account-signout { margin-left:auto; flex:none; }
+@media(max-width:600px) { .account-hero .account-signout { width:100%; margin-left:0; } }
 .hero,.section-art,.explore-intro { position:relative; overflow:hidden; }
 .wallpaper-touch { position:absolute; z-index:1; left:50%; top:50%; width:220px; height:220px; transform:translate(-50%,-50%) scale(.6); border-radius:50%; pointer-events:none; opacity:0; background:radial-gradient(circle,#ffffffb5 0%,#9bd8ff89 15%,#64baff39 37%,transparent 68%); mix-blend-mode:screen; filter:blur(3px); transition:opacity .4s,transform .45s; }
 .wallpaper-touch.active { opacity:.8; transform:translate(-50%,-50%) scale(1); }

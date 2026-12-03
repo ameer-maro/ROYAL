@@ -41,13 +41,22 @@ async function createSession(req, res, userId) {
 }
 const languages = new Set(['en','es','fr','ar','de','pt','hi','it','ja','ko','zh','ru','tr','nl','sv','da','no','fi','pl','uk','el','he','id','ms','th','vi','bn','ur','fa','sw']);
 const validAvatar=value=>typeof value==='string' && value.length<=410000 && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value) && Buffer.byteLength(value.split(',')[1],'base64')<=300000;
-const kinds = new Set(['task','note','event','project','goal','snippet']);
+const kinds = new Set(['task','note','event','project','goal','snippet','alarm']);
 async function publicJson(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'RoyalWorkspace/1.0' } });
   if (!response.ok) throw new Error('External service unavailable');
   return response.json();
 }
 const decodeXml = value => value.replace(/^<!\[CDATA\[|\]\]>$/g, '').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+
+const parseNews = xml => [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 6).map(match => {
+  const entry = match[1];
+  const tag = name => decodeXml(entry.match(new RegExp(`<${name}>([\\s\\S]*?)<\\/${name}>`))?.[1] || '');
+  const image = decodeXml(entry.match(/<media:thumbnail\b[^>]*\burl="([^"]+)"/)?.[1] || '');
+  let safeImage = '';
+  try { const source = new URL(image); if (source.protocol === 'https:' && ['ichef.bbci.co.uk', 'ichef.bbci.com'].includes(source.hostname)) safeImage = image; } catch {}
+  return { title: tag('title'), url: tag('link'), date: tag('pubDate'), description: tag('description').replace(/<[^>]*>/g, '').slice(0, 180), image: safeImage };
+}).filter(item => item.title && /^https:\/\/www\.bbc\.(?:com|co\.uk)\//.test(item.url));
 let newsCache = { at: 0, items: [] };
 
 export default async function handler(req, res) {
@@ -123,7 +132,7 @@ export default async function handler(req, res) {
     if(path==='/api/geocode'&&method==='GET'){const place=clean(req.query.q).slice(0,120);if(!place)return send(res,400,{error:'Enter a place'});const result=await publicJson('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(place));if(!result.length)return send(res,404,{error:'Place not found'});return send(res,200,{lat:Number(result[0].lat),lon:Number(result[0].lon),name:result[0].display_name})}
     if(path==='/api/weather'&&method==='GET'){const place=clean(req.query.q).slice(0,120),lat=Number(req.query.lat),lon=Number(req.query.lon);let location;if(req.query.lat!==undefined&&req.query.lon!==undefined&&Math.abs(lat)<=90&&Math.abs(lon)<=180)location={name:'Your location',latitude:lat,longitude:lon};else{if(!place)return send(res,400,{error:'Enter a city'});const geo=await publicJson('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(place));location=geo.results?.[0]}if(!location)return send(res,404,{error:'City not found'});const data=await publicJson(`https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=3&timezone=auto`);return send(res,200,{place:[location.name,location.country].filter(Boolean).join(', '),latitude:location.latitude,longitude:location.longitude,current:data.current,daily:data.daily,units:data.current_units,source:'Open-Meteo'})}
     if(path==='/api/search'&&method==='GET'){const value=clean(req.query.q).slice(0,180);if(!value)return send(res,400,{error:'Enter a question'});const data=await publicJson('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(value)+'&gsrlimit=3&prop=extracts%7Cpageimages&exintro=1&explaintext=1&pithumbsize=1200&format=json');const pages=Object.values(data.query?.pages||{}).sort((a,b)=>a.index-b.index).filter(p=>p.extract);if(!pages.length)return send(res,200,{answer:'No encyclopedia result found.',sources:[]});const top=pages[0];return send(res,200,{answer:top.extract.slice(0,1600),image:top.thumbnail?.source||null,sources:pages.map(p=>({title:p.title,url:'https://en.wikipedia.org/?curid='+p.pageid}))})}
-    if(path==='/api/news'&&method==='GET'){if(Date.now()-newsCache.at<600000&&newsCache.items.length)return send(res,200,{items:newsCache.items,source:'BBC News'});const response=await fetch('https://feeds.bbci.co.uk/news/world/rss.xml',{signal:AbortSignal.timeout(12000)});if(!response.ok)throw new Error('News service unavailable');const xml=await response.text();const entries=[...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0,5).map(match=>{const tag=name=>decodeXml(match[1].match(new RegExp(`<${name}>([\\s\\S]*?)<\\/${name}>`))?.[1]||'');return {title:tag('title'),url:tag('link'),date:tag('pubDate')}}).filter(item=>item.title&&item.url.startsWith('https://www.bbc.'));newsCache={at:Date.now(),items:entries};return send(res,200,{items:entries,source:'BBC News'})}
+    if(path==='/api/news'&&method==='GET'){if(Date.now()-newsCache.at<600000&&newsCache.items.length)return send(res,200,{items:newsCache.items,source:'BBC News'});const response=await fetch('https://feeds.bbci.co.uk/news/world/rss.xml',{signal:AbortSignal.timeout(12000)});if(!response.ok)throw new Error('News service unavailable');const xml=await response.text();const entries=parseNews(xml);newsCache={at:Date.now(),items:entries};return send(res,200,{items:entries,source:'BBC News'})}
     return send(res,404,{error:'Unknown endpoint'});
   } catch(error) {
     console.error('Royal API error',error);

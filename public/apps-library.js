@@ -140,6 +140,13 @@ function royalFavoriteSet() {
     return new Set();
   }
 }
+const royalAppIcon = (name) =>
+  "/app-icons/" +
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") +
+  ".png";
 function paintRoyalApps() {
   const grid = document.getElementById("appsGrid");
   if (!grid) return;
@@ -164,7 +171,7 @@ function paintRoyalApps() {
     matches
       .map(
         (a) =>
-          `<article class="app-tile card"><div class="app-icon" aria-hidden="true">${esc(a.name[0])}</div><div><strong>${esc(a.name)}</strong><small>${esc(a.category)}</small></div><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(a.name)}">Open ↗</a><button type="button" data-favorite="${esc(a.name)}" aria-pressed="${favorites.has(a.name)}" aria-label="${favorites.has(a.name) ? "Remove" : "Add"} ${esc(a.name)} ${favorites.has(a.name) ? "from" : "to"} favorites">${favorites.has(a.name) ? "★" : "☆"}</button></article>`,
+          `<article class="app-tile card"><div class="app-icon" aria-hidden="true"><span>${esc(a.name[0])}</span><img src="${royalAppIcon(a.name)}" alt="" loading="lazy" onerror="this.remove()"></div><div><strong>${esc(a.name)}</strong><small>${esc(a.category)}</small></div><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(a.name)}">Open ↗</a><button type="button" data-favorite="${esc(a.name)}" aria-pressed="${favorites.has(a.name)}" aria-label="${favorites.has(a.name) ? "Remove" : "Add"} ${esc(a.name)} ${favorites.has(a.name) ? "from" : "to"} favorites">${favorites.has(a.name) ? "★" : "☆"}</button></article>`,
       )
       .join("") || '<p class="sub">No apps match this search.</p>';
 }

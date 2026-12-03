@@ -20,7 +20,7 @@ A personal workspace for planning, creating, exploring and staying informed.
 
 [Feature guide](#feature-guide) · [Architecture](#architecture) · [Setup](#local-setup)
 
-[Dashboard preview](docs/images/dashboard.png) · [Royal Oracle preview](docs/images/oracle.png) · [Themes preview](docs/images/settings.png)
+[Dashboard preview](docs/images/dashboard.png) · [News preview](docs/images/news.png) · [Plans preview](docs/images/plans.png) · [Clock preview](docs/images/clock.png) · [Royal Oracle preview](docs/images/oracle.png) · [Themes preview](docs/images/settings.png)
 
 [Saved code preview](docs/images/code-studio.png) · [Translator preview](docs/images/translator.png) · [3D Earth preview](docs/images/weather-earth.png) · [Apps library preview](docs/images/apps-library.png)
 
@@ -40,14 +40,17 @@ The visual experience uses responsive glass surfaces, moving clouds, glowing sta
 mindmap
   root((ROYAL))
     Workspace
-      Tasks
+      Plans
+        Tasks
+        Projects
+        Goals
       Notes
-      Projects
-      Goals
       Events
       Monthly calendar
     Explore
-      World news
+      World news with article images
+      Apps library with 100 icons
+      Clock with world times
       Weather
       GPS and maps
       Wikipedia research
@@ -71,6 +74,7 @@ mindmap
       Default city
       Data export
       App favorites
+      Saved alarms
     Royal Oracle
       50 curated facts
       Focus timer
@@ -81,32 +85,35 @@ mindmap
 
 ## Feature guide
 
-| Module          | What it offers                                                                               | Why it matters                     |
-| --------------- | -------------------------------------------------------------------------------------------- | ---------------------------------- |
-| Home            | Workspace overview and BBC World headlines                                                   | Start the day with useful context  |
-| Tasks           | Account-specific task organization                                                           | Keep responsibilities visible      |
-| Notes           | Personal written information                                                                 | Capture ideas and reminders        |
-| Projects        | Organize ongoing work                                                                        | Separate larger initiatives        |
-| Goals           | Track personal objectives                                                                    | Keep long-term priorities in view  |
-| Calendar        | Monthly view and events                                                                      | Plan around important dates        |
-| Gallery         | Private image uploads and PNG, JPG or WebP downloads                                         | Keep visual assets accessible      |
-| Weather and GPS | Current weather, draggable 3D Earth, three-day forecast and OpenStreetMap location           | Understand local conditions        |
-| Apps library    | 100 official links across ten categories, search, filters and account-saved favorites        | Reach useful services quickly      |
-| Translation     | MyMemory translation across 30 languages                                                     | Explore multilingual text          |
-| Research        | Wikipedia summaries, source links and available images                                       | Find starting points for learning  |
-| News            | BBC World headlines with brief caching                                                       | Stay informed                      |
-| Code studio     | JavaScript and HTML/CSS browser runner, account-owned saved projects, and file downloads     | Experiment and continue work later |
-| Account         | Registration, profile photos, unique usernames, login and password changes                   | Separate personal workspaces       |
-| Royal Oracle    | 50 curated facts, focus timer, upcoming goal, task and event reminders, and quick navigation | Keep useful tools one tap away     |
-| Settings        | Seven themes, motion and text size controls, city, four interface languages and JSON export  | Customize the experience           |
+| Module          | What it offers                                                                               | Why it matters                      |
+| --------------- | -------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Home            | Workspace overview, original sky artwork and BBC World headlines with images                 | Start the day with useful context   |
+| Plans           | Account-owned tasks, projects and goals in one searchable section                            | Turn objectives into action         |
+| Notes           | Personal written information                                                                 | Capture ideas and reminders         |
+| Calendar        | Monthly view and events                                                                      | Plan around important dates         |
+| Gallery         | Private image uploads and PNG, JPG or WebP downloads                                         | Keep visual assets accessible       |
+| Weather and GPS | Current weather, draggable 3D Earth, three-day forecast and OpenStreetMap location           | Understand local conditions         |
+| Apps library    | 100 official links with locally stored icons, search, filters and account-saved favorites    | Reach useful services quickly       |
+| Clock           | Timer, stopwatch with laps, account-saved alarms and four world clocks                       | Focus and keep appointments visible |
+| Translation     | MyMemory translation across 30 languages                                                     | Explore multilingual text           |
+| Research        | Wikipedia summaries, source links and available images                                       | Find starting points for learning   |
+| News            | BBC World headlines with brief caching                                                       | Stay informed                       |
+| Code studio     | JavaScript and HTML/CSS browser runner, account-owned saved projects, and file downloads     | Experiment and continue work later  |
+| Account         | Registration, profile photos, unique usernames, login and password changes                   | Separate personal workspaces        |
+| Royal Oracle    | 50 curated facts, focus timer, upcoming goal, task and event reminders, and quick navigation | Keep useful tools one tap away      |
+| Settings        | Seven themes, motion and text size controls, city, four interface languages and JSON export  | Customize the experience            |
 
 ### Workspace: organize and plan
 
-Tasks, notes, projects, goals and calendar events are stored per account. The Workspace navigation groups planning tools so users can move between daily responsibilities and longer-term ideas.
+Tasks, projects and goals are stored per account and shown together in **Plans**, with progress counts and a shared search. Notes and calendar events stay in their own sections. Existing links to Tasks or Projects open Plans.
 
 ### Tools: discover and create
 
-Weather uses Open-Meteo; maps use OpenStreetMap. Translation uses MyMemory, research uses Wikipedia, and Home news uses BBC RSS. These are external services, so availability and response quality depend on their providers.
+Weather uses Open-Meteo; maps use OpenStreetMap. Translation uses MyMemory, research uses Wikipedia, and Home news uses BBC RSS. BBC supplies each article thumbnail and description; Royal links to the original story. These are external services, so availability and response quality depend on their providers.
+
+The app directory includes 100 locally stored service icons, so its visual identity does not depend on live icon requests. Service names and logos belong to their owners. Royal uses each icon to identify the external link.
+
+Clock includes a timer with presets, a stopwatch with laps, four world clocks and account-saved one-time or daily alarms. Timer and stopwatch state stays on the current device. Alarms and timer sounds run while Royal is open. Browser alerts require a secure site, browser support and notification permission; background alarms after closing Royal are not provided.
 
 The code studio is a browser-based JavaScript and HTML/CSS experiment space, not a general-purpose compiler or server-side execution environment. Users can save, reopen, update, delete and download source files. Saved projects use the same account-owned database as tasks and notes.
 
@@ -270,6 +277,10 @@ ROYAL/
 │   ├── experience.js    # Royal Oracle and curated facts
 │   ├── studio.js        # Account-owned code projects
 │   ├── apps-library.js  # 100 official app links and favorites
+│   ├── app-icons/       # Local service icons
+│   ├── plans.js         # Combined tasks, projects and goals
+│   ├── clock.js         # Timer, stopwatch, alarms and world clocks
+│   ├── royal-sky.webp   # Original sky artwork
 │   ├── earth.js         # Three.js globe source
 │   ├── earth.bundle.js  # Bundled globe for static hosting
 │   ├── earth-texture.jpg # Globe texture
@@ -295,7 +306,8 @@ ROYAL/
 ## Limitations
 
 - Gallery uploads are limited to 600 KB per image; profile photos to 300 KB.
-- Oracle browser alerts only work while Royal is open, on a secure origin with notification permission.
+- Oracle and Clock browser alerts only work while Royal is open, on a secure origin with notification permission.
+- Timer and stopwatch state is stored per account on the current device; alarms are stored in the account database.
 - Apps library entries are outbound links, not integrations with those services.
 - The code runner supports JavaScript and HTML/CSS only.
 - External providers can have downtime, rate limits or incomplete results.
@@ -312,7 +324,9 @@ mindmap
    Productivity
      Search across workspace
      Recurring tasks
+     Link tasks directly to projects
      Calendar improvements
+     Background alarms through an installed PWA
    Experience
      More interface translations
      Accessibility testing

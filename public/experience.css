@@ -1608,3 +1608,649 @@ button:hover:not(:disabled) {
     display: inline;
   }
 }
+
+/* Editorial imagery and service identity */
+body .hero {
+  background:
+    linear-gradient(90deg, #061831e8 0%, #0b2b57ad 51%, #0b3e7819 100%),
+    url("/royal-sky.webp") center / cover !important;
+  box-shadow:
+    0 28px 65px #10386a38,
+    inset 0 1px #ffffff75;
+}
+.hero > div:first-child {
+  position: relative;
+  z-index: 2;
+}
+.hero .hero-logo {
+  background: #092449a8;
+  backdrop-filter: blur(18px);
+}
+.news-list {
+  gap: 14px;
+}
+.news-item {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  min-height: 152px;
+  overflow: hidden;
+  white-space: normal;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  box-shadow: 0 13px 30px #193e6916;
+}
+.news-thumb {
+  position: relative;
+  flex: 0 0 38%;
+  min-height: 152px;
+  overflow: hidden;
+  background: radial-gradient(circle at 30% 20%, #65bdfb, #1c477b 52%, #0a1b35);
+}
+.news-thumb img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s;
+}
+.news-item:hover .news-thumb img {
+  transform: scale(1.09);
+}
+.news-thumb-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ffffffa8;
+  font-size: 52px;
+}
+.news-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 16px;
+  min-width: 0;
+}
+.news-source {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.17em;
+  color: var(--royal-accent);
+}
+.news-item strong {
+  font:
+    700 15px/1.35 Outfit,
+    sans-serif;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.news-description {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.news-copy small {
+  margin-top: auto;
+  color: var(--royal-accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+.app-icon {
+  position: relative;
+  background: color-mix(in srgb, var(--surface) 78%, #fff);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 1px #fff9,
+    0 5px 13px #1a38562b;
+}
+.app-icon span {
+  color: var(--royal-accent);
+}
+.app-icon img {
+  position: absolute;
+  inset: 5px;
+  width: calc(100% - 10px);
+  height: calc(100% - 10px);
+  object-fit: contain;
+}
+
+/* Plans */
+.plans-hero {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  min-height: 220px;
+  padding: 26px 32px;
+  margin: 22px 0;
+  overflow: hidden;
+  border-radius: 22px;
+  color: white;
+  background:
+    linear-gradient(90deg, #082043eb, #0b376d99, #4b88bd11),
+    url("/royal-sky.webp") center / cover;
+  box-shadow: 0 22px 45px #15427336;
+}
+.plans-hero small,
+.clock-hero small {
+  letter-spacing: 0.18em;
+  font-size: 10px;
+  font-weight: 800;
+  color: #bbdef8;
+}
+.plans-hero h2 {
+  font:
+    700 clamp(1.8rem, 3vw, 2.8rem) Outfit,
+    sans-serif;
+  margin: 11px 0 3px;
+}
+.plans-hero p {
+  margin: 0 0 17px;
+  color: #e1edff;
+  font-size: 13px;
+}
+.plans-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.plans-hero-actions .secondary {
+  background: #ffffffc9;
+  color: #14355b;
+}
+.plans-hero-orbit {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 142px;
+  height: 142px;
+  border-radius: 50%;
+  border: 1px solid #ffffff8c;
+  background: #e5f5ff24;
+  backdrop-filter: blur(18px);
+  font:
+    700 38px Outfit,
+    sans-serif;
+  text-align: center;
+  box-shadow:
+    0 0 0 10px #ffffff0d,
+    inset 0 0 28px #ffffff27;
+  animation: crownFloat 8s ease-in-out infinite alternate;
+}
+.plans-hero-orbit span {
+  font:
+    700 10px DM Sans,
+    sans-serif;
+  letter-spacing: 0.04em;
+  color: #e6f3ff;
+}
+.plan-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+}
+.plan-metrics .card {
+  display: grid;
+  padding: 17px;
+  border-radius: 16px;
+}
+.plan-metrics strong {
+  font:
+    700 29px Outfit,
+    sans-serif;
+  color: var(--ink);
+}
+.plan-metrics span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.plans-search {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 22px 0 14px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.plans-search input {
+  width: min(100%, 480px);
+}
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.plan-section {
+  min-width: 0;
+}
+.plan-section > .panel-head {
+  align-items: center;
+}
+.plan-section .panel-head h2 {
+  margin: 3px 0;
+}
+.plan-section .panel-head p {
+  margin: 0;
+  font-size: 11px;
+}
+.plan-items {
+  display: grid;
+  gap: 7px;
+  margin-top: 16px;
+}
+.plan-search-item[hidden] {
+  display: none;
+}
+.plan-search-item .item {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+/* Clock */
+.clock-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 190px;
+  overflow: hidden;
+  margin: 20px 0;
+  padding: 25px 34px;
+  color: white;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 78% 47%, #66c7ff66, transparent 27%),
+    linear-gradient(120deg, #071a3b, #123c6a 65%, #276e9f);
+  box-shadow: 0 22px 45px #153a6e35;
+}
+.clock-hero::after {
+  content: "";
+  position: absolute;
+  width: 380px;
+  height: 380px;
+  border: 1px solid #ffffff29;
+  border-radius: 50%;
+  right: -70px;
+  top: -150px;
+  box-shadow:
+    0 0 0 30px #ffffff08,
+    0 0 0 70px #ffffff07;
+  animation: heroOrbit 20s linear infinite alternate;
+}
+.clock-hero h2 {
+  font:
+    700 clamp(2.8rem, 6vw, 5rem) Outfit,
+    sans-serif;
+  letter-spacing: -0.07em;
+  margin: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+.clock-hero p {
+  margin: 0;
+  color: #d2e9ff;
+}
+.clock-hero-art {
+  font-size: 75px;
+  color: #b7e4ff;
+  filter: drop-shadow(0 0 25px #77ccff);
+  animation: sparkle 5s ease-in-out infinite;
+}
+.clock-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.clock-panel {
+  padding: 24px;
+  min-width: 0;
+}
+.clock-panel .panel-head {
+  align-items: flex-start;
+}
+.clock-panel h2 {
+  margin: 2px 0 0;
+}
+.clock-panel-icon {
+  font-size: 29px;
+  color: var(--royal-accent);
+}
+.timer-ring {
+  --timer-progress: 100%;
+  display: grid;
+  place-items: center;
+  width: 205px;
+  height: 205px;
+  margin: 18px auto 23px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--royal-accent) var(--timer-progress),
+    color-mix(in srgb, var(--royal-accent) 12%, var(--surface)) 0
+  );
+  box-shadow:
+    0 12px 30px #193e6930,
+    inset 0 1px #fff;
+}
+.timer-ring > div {
+  display: grid;
+  place-content: center;
+  width: 177px;
+  height: 177px;
+  border-radius: 50%;
+  background: var(--surface);
+  text-align: center;
+}
+.timer-ring strong {
+  font:
+    700 40px Outfit,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.timer-ring small,
+.stopwatch-face span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+.clock-presets,
+.clock-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.clock-presets {
+  justify-content: center;
+  margin: 0 0 13px;
+}
+.clock-presets button {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: var(--surface);
+  color: var(--royal-accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+.clock-controls button {
+  flex: 1 1 auto;
+}
+.clock-custom {
+  display: grid;
+  gap: 5px;
+  margin-top: 14px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.clock-custom input {
+  width: 125px;
+}
+.clock-help {
+  font-size: 11px;
+  color: var(--muted);
+}
+.stopwatch-face {
+  display: grid;
+  place-content: center;
+  min-height: 252px;
+  text-align: center;
+}
+.stopwatch-face strong {
+  font:
+    700 clamp(2.2rem, 4vw, 3.6rem) Outfit,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+}
+.clock-laps {
+  display: grid;
+  gap: 5px;
+  margin-top: 18px;
+  max-height: 170px;
+  overflow: auto;
+}
+.clock-laps span {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 6px;
+  font-size: 11px;
+}
+.clock-alarm-panel,
+.world-panel {
+  margin-top: 16px;
+}
+.clock-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 2px 6px;
+  border-radius: 50%;
+  background: var(--royal-accent);
+  color: white;
+  font:
+    700 12px DM Sans,
+    sans-serif;
+}
+.clock-alarm-form {
+  display: grid;
+  grid-template-columns:
+    minmax(130px, 2fr) minmax(190px, 1.5fr) minmax(120px, 1fr)
+    auto;
+  gap: 10px;
+  align-items: end;
+  margin: 19px 0 15px;
+}
+.clock-alarm-form label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.clock-alarm-form input,
+.clock-alarm-form select {
+  width: 100%;
+}
+.clock-alarm-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 7px 0 16px;
+}
+.clock-alarm-actions small {
+  color: var(--muted);
+}
+.clock-alarm-list {
+  display: grid;
+  gap: 8px;
+}
+.clock-alarm {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 13px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+.clock-alarm-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  color: var(--royal-accent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--royal-accent) 12%, var(--surface));
+}
+.clock-alarm div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.clock-alarm strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.clock-alarm small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.clock-delete {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 23px;
+}
+.world-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+.world-city {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+}
+.world-city-dot {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--royal-accent);
+  box-shadow: 0 0 11px var(--royal-glow);
+}
+.world-city div {
+  display: grid;
+  min-width: 0;
+}
+.world-city strong {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.world-city small {
+  color: var(--muted);
+  font-size: 9px;
+}
+.world-city time {
+  margin-left: auto;
+  font:
+    700 13px Outfit,
+    sans-serif;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .clock-alarm-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .world-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .plans-grid,
+  .clock-grid {
+    grid-template-columns: 1fr;
+  }
+  .plan-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .clock-alarm-form {
+    grid-template-columns: 1fr;
+  }
+  .plans-hero-orbit {
+    width: 100px;
+    height: 100px;
+    font-size: 26px;
+  }
+  .news-item {
+    min-height: 130px;
+  }
+  .news-thumb {
+    min-height: 130px;
+  }
+}
+@media (max-width: 450px) {
+  .plans-hero {
+    padding: 21px;
+  }
+  .plans-hero-orbit {
+    display: none;
+  }
+  .clock-hero {
+    padding: 22px;
+  }
+  .clock-hero-art {
+    font-size: 45px;
+  }
+  .news-thumb {
+    flex-basis: 34%;
+  }
+  .news-copy {
+    padding: 12px;
+  }
+  .news-description {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plans-hero-orbit,
+  .clock-hero::after,
+  .clock-hero-art {
+    animation: none;
+  }
+}
+.news-bbc-logo {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: #1a2738;
+  color: #fff;
+  font:
+    800 9px/1 DM Sans,
+    sans-serif;
+  letter-spacing: 0.11em;
+}
+
+@media (min-width: 701px) {
+  .quick {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+body[data-motion="off"] .plans-hero-orbit,
+body[data-motion="off"] .clock-hero::after,
+body[data-motion="off"] .clock-hero-art {
+  animation: none !important;
+}
+body[data-motion="off"] .news-thumb img {
+  transition: none;
+}

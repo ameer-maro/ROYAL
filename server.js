@@ -21,7 +21,7 @@ db.exec("UPDATE users SET username='user_'||substr(replace(id,'-',''),1,12) WHER
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON users(lower(username))');
 if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='avatar'))db.exec('ALTER TABLE users ADD COLUMN avatar TEXT');
 const validAvatar=value=>typeof value==='string' && value.length<=410000 && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value) && Buffer.byteLength(value.split(',')[1],'base64')<=300000;
-const kinds = new Set(['task','note','event','project','goal','snippet']);
+const kinds = new Set(['task','note','event','project','goal','snippet','alarm']);
 const hashPassword=(password,salt=randomBytes(16).toString('hex'))=>salt+':'+scryptSync(password,salt,64).toString('hex');
 const verifyPassword=(password,stored)=>{const [salt,hex]=stored.split(':');return timingSafeEqual(Buffer.from(hex,'hex'),scryptSync(password,salt,64))};
 const cookieToken=req=>req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith('royal_session='))?.slice(14);
@@ -34,8 +34,17 @@ const clean = value => String(value ?? '').trim().slice(0,10000);
 const runFile=promisify(execFile);
 const publicJson=async url=>JSON.parse((await runFile('curl',['-fsSL','--max-time','12',url],{maxBuffer:2_000_000})).stdout);
 const decodeXml=s=>s.replace(/^<!\[CDATA\[|\]\]>$/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+
+const parseNews = xml => [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 6).map(match => {
+  const entry = match[1];
+  const tag = name => decodeXml(entry.match(new RegExp(`<${name}>([\\s\\S]*?)<\\/${name}>`))?.[1] || '');
+  const image = decodeXml(entry.match(/<media:thumbnail\b[^>]*\burl="([^"]+)"/)?.[1] || '');
+  let safeImage = '';
+  try { const source = new URL(image); if (source.protocol === 'https:' && ['ichef.bbci.co.uk', 'ichef.bbci.com'].includes(source.hostname)) safeImage = image; } catch {}
+  return { title: tag('title'), url: tag('link'), date: tag('pubDate'), description: tag('description').replace(/<[^>]*>/g, '').slice(0, 180), image: safeImage };
+}).filter(item => item.title && /^https:\/\/www\.bbc\.(?:com|co\.uk)\//.test(item.url));
 let newsCache={at:0,items:[]};
-const mime = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'};
+const mime = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.ico':'image/x-icon'};
 const server = http.createServer(async (req,res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
@@ -113,7 +122,7 @@ const server = http.createServer(async (req,res) => {
     if(url.pathname==='/api/news'&&req.method==='GET'){
       if(Date.now()-newsCache.at<600000&&newsCache.items.length)return json(res,200,{items:newsCache.items,source:'BBC News'});
       const xml=(await runFile('curl',['-fsSL','--max-time','12','https://feeds.bbci.co.uk/news/world/rss.xml'],{maxBuffer:2_000_000})).stdout;
-      const items=[...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0,5).map(m=>{const tag=(name)=>decodeXml(m[1].match(new RegExp(`<${name}>([\\s\\S]*?)<\\/${name}>`))?.[1]||'');return {title:tag('title'),url:tag('link'),date:tag('pubDate')}}).filter(i=>i.title&&i.url.startsWith('https://www.bbc.'));
+      const items=parseNews(xml);
       newsCache={at:Date.now(),items};return json(res,200,{items,source:'BBC News'});
     }
     const photo=url.pathname.match(/^\/api\/gallery\/([a-f0-9-]+)(\/image)?$/);

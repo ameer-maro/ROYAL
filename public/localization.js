@@ -901,12 +901,152 @@ Object.assign(uiCopy, {
     "حقائق وأدوات تعمل دون خدمة ذكاء اصطناعي.",
   ],
 });
+Object.assign(uiCopy, {
+  Plans: ["Planes", "Plans", "الخطط"],
+  Clock: ["Reloj", "Horloge", "الساعة"],
+  "Timer and alarms": [
+    "Temporizador y alarmas",
+    "Minuteur et alarmes",
+    "مؤقت ومنبهات",
+  ],
+  Alarms: ["Alarmas", "Alarmes", "المنبهات"],
+  "Read story": ["Leer noticia", "Lire l’article", "اقرأ الخبر"],
+  "Tasks, projects, and goals moving together.": [
+    "Tareas, proyectos y objetivos en un solo lugar.",
+    "Tâches, projets et objectifs au même endroit.",
+    "المهام والمشاريع والأهداف في مكان واحد.",
+  ],
+  "MAKE TODAY COUNT": [
+    "HAZ QUE HOY CUENTE",
+    "DONNEZ DU SENS À AUJOURD’HUI",
+    "اجعل اليوم مثمرًا",
+  ],
+  "Make the next move.": [
+    "Da el siguiente paso.",
+    "Passez à l’étape suivante.",
+    "خذ الخطوة التالية.",
+  ],
+  "Give every goal a place and every project a next step.": [
+    "Da espacio a cada objetivo y un siguiente paso a cada proyecto.",
+    "Donnez une place à chaque objectif et une prochaine étape à chaque projet.",
+    "امنح كل هدف مكانًا وكل مشروع خطوة تالية.",
+  ],
+  "+ Task": ["+ Tarea", "+ Tâche", "+ مهمة"],
+  "+ Project": ["+ Proyecto", "+ Projet", "+ مشروع"],
+  "+ Goal": ["+ Objetivo", "+ Objectif", "+ هدف"],
+  "Task progress": [
+    "Progreso de tareas",
+    "Avancement des tâches",
+    "تقدم المهام",
+  ],
+  "Find in plans": [
+    "Buscar en planes",
+    "Rechercher dans les plans",
+    "ابحث في الخطط",
+  ],
+  "Search tasks, projects, or goals": [
+    "Buscar tareas, proyectos u objetivos",
+    "Chercher tâches, projets ou objectifs",
+    "ابحث عن مهام أو مشاريع أو أهداف",
+  ],
+  "The next actions that move work forward.": [
+    "Las próximas acciones que hacen avanzar el trabajo.",
+    "Les prochaines actions qui font avancer le travail.",
+    "الإجراءات التالية التي تدفع العمل للأمام.",
+  ],
+  "The bigger work you are building.": [
+    "El trabajo más grande que estás construyendo.",
+    "Les projets plus vastes que vous construisez.",
+    "العمل الأكبر الذي تبنيه.",
+  ],
+  "The outcomes you are working toward.": [
+    "Los resultados que buscas alcanzar.",
+    "Les résultats que vous visez.",
+    "النتائج التي تسعى إليها.",
+  ],
+  "Add a task to begin.": [
+    "Añade una tarea para empezar.",
+    "Ajoutez une tâche pour commencer.",
+    "أضف مهمة للبدء.",
+  ],
+  "Start a project worth finishing.": [
+    "Inicia un proyecto que valga la pena terminar.",
+    "Commencez un projet qui mérite d’être achevé.",
+    "ابدأ مشروعًا يستحق الإنجاز.",
+  ],
+  "Set a goal for what matters.": [
+    "Fija un objetivo para lo importante.",
+    "Fixez un objectif pour ce qui compte.",
+    "ضع هدفًا لما يهمك.",
+  ],
+  "+ Add": ["+ Añadir", "+ Ajouter", "+ أضف"],
+  "YOUR TIME": ["TU TIEMPO", "VOTRE TEMPS", "وقتك"],
+  "Plan a moment, focus deeply, and keep time in view.": [
+    "Planifica cada momento, concéntrate y controla el tiempo.",
+    "Planifiez un moment, concentrez-vous et gardez le temps en vue.",
+    "خطط للحظاتك وركز وراقب الوقت.",
+  ],
+  "THE PRESENT MOMENT": [
+    "EL MOMENTO PRESENTE",
+    "L’INSTANT PRÉSENT",
+    "اللحظة الحالية",
+  ],
+  Timer: ["Temporizador", "Minuteur", "المؤقت"],
+  Stopwatch: ["Cronómetro", "Chronomètre", "ساعة الإيقاف"],
+  "STAY WITH IT": ["SIGUE ADELANTE", "RESTEZ CONCENTRÉ", "واصل التركيز"],
+  "TIME IN MOTION": ["TIEMPO EN MARCHA", "LE TEMPS EN MOUVEMENT", "الوقت يمضي"],
+  Start: ["Iniciar", "Démarrer", "ابدأ"],
+  Pause: ["Pausar", "Pause", "إيقاف مؤقت"],
+  "Start again": ["Iniciar de nuevo", "Recommencer", "ابدأ من جديد"],
+  Reset: ["Restablecer", "Réinitialiser", "إعادة ضبط"],
+  Lap: ["Vuelta", "Tour", "دورة"],
+  "Custom minutes": [
+    "Minutos personalizados",
+    "Minutes personnalisées",
+    "دقائق مخصصة",
+  ],
+  "The timer keeps its time if you refresh this page.": [
+    "El temporizador conserva el tiempo al actualizar la página.",
+    "Le minuteur conserve le temps après actualisation.",
+    "يحتفظ المؤقت بوقته بعد تحديث الصفحة.",
+  ],
+  "Alarm name": ["Nombre de la alarma", "Nom de l’alarme", "اسم المنبه"],
+  Repeat: ["Repetir", "Répéter", "التكرار"],
+  Once: ["Una vez", "Une fois", "مرة واحدة"],
+  "Every day": ["Cada día", "Chaque jour", "كل يوم"],
+  "+ Add alarm": ["+ Añadir alarma", "+ Ajouter une alarme", "+ أضف منبهًا"],
+  "Your alarms are saved to your Royal account.": [
+    "Tus alarmas se guardan en tu cuenta Royal.",
+    "Vos alarmes sont enregistrées dans votre compte Royal.",
+    "تُحفظ منبهاتك في حساب رويال.",
+  ],
+  "Alarms ring while Royal is open. Browser alerts need permission.": [
+    "Las alarmas suenan mientras Royal está abierto. Los avisos requieren permiso.",
+    "Les alarmes sonnent quand Royal est ouvert. Les alertes nécessitent une autorisation.",
+    "ترن المنبهات أثناء فتح رويال. تتطلب التنبيهات إذنًا.",
+  ],
+  "No alarms yet. Set one for a moment that matters.": [
+    "Aún no hay alarmas. Programa una para un momento importante.",
+    "Aucune alarme. Programmez-en une pour un moment important.",
+    "لا توجد منبهات بعد. اضبط منبهًا للحظة مهمة.",
+  ],
+  "World clocks": [
+    "Relojes del mundo",
+    "Horloges du monde",
+    "الساعات العالمية",
+  ],
+  "AROUND THE WORLD": ["ALREDEDOR DEL MUNDO", "AUTOUR DU MONDE", "حول العالم"],
+  Riyadh: ["Riad", "Riyad", "الرياض"],
+  London: ["Londres", "Londres", "لندن"],
+  "New York": ["Nueva York", "New York", "نيويورك"],
+  Tokyo: ["Tokio", "Tokyo", "طوكيو"],
+});
 const localeIndex = { es: 0, fr: 1, ar: 2 };
 window.royalLabel = (english) =>
   uiCopy[english]?.[localeIndex[settings.language]] || english;
 const originalCopy = new WeakMap();
 const ignoreUiCopy =
-  ".item, .news-item, .account-hero h2, .account-hero p, #codeText, #searchSources, #mapHolder, #galleryGrid, .saved-snippet strong, #oracleFact, #oracleReminders strong, script, style";
+  ".item, .news-item, .account-hero h2, .account-hero p, #codeText, #searchSources, #mapHolder, #galleryGrid, .saved-snippet strong, #oracleFact, #oracleReminders strong, #clockAlarmList strong, script, style";
 function translateLiteral(text, language) {
   const trimmed = text.trim();
   if (!trimmed || language === "en") return text;

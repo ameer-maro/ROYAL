@@ -1040,6 +1040,14 @@ body[data-motion="off"] *::after {
 }
 @media (max-width: 700px) { .royal-footer { justify-content: flex-start; padding-inline:20px; } .royal-footer-bottom { display: flex; } .royal-ticker-item { min-width: 135px; padding-inline: 16px; } }
 .cyber-game { padding:18px; margin-bottom:18px; }
+.royal-calculator { width:min(100%,390px); padding:20px; margin:22px auto; border-radius:24px; }
+.royal-calculator output { display:block; min-height:76px; padding:15px 10px; overflow:hidden; text-align:right; font:600 42px/1.2 Outfit,sans-serif; color:var(--ink); }
+.calc-keys { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; }
+.calc-keys button { min-height:58px; border:1px solid var(--line); border-radius:16px; background:color-mix(in srgb,var(--surface) 85%,var(--royal-sky)); color:var(--ink); font-size:19px; font-weight:650; box-shadow:inset 0 1px #fff9; }
+.calc-keys button:active { transform:scale(.96); }
+.calc-keys button.operator { color:var(--royal-accent-strong); background:color-mix(in srgb,var(--royal-glow) 30%,var(--surface)); }
+.calc-keys button.equals { color:white; background:var(--royal-accent); }
+.calc-keys button:nth-child(18) { grid-column:span 2; }
 .cyber-top,.cyber-bottom { display:flex; justify-content:space-between; align-items:center; gap:12px; }
 .cyber-top>div:first-child { display:grid; gap:4px; }
 .cyber-top strong { font-size:24px; }

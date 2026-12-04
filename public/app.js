@@ -33,7 +33,7 @@ const names = {
   about: "About Ameer",
   account: "Account",
   settings: "Settings",
-  cyber: "Cyber Surfer",
+  calculator: "Calculator",
 };
 const languages = {
   en: "English",
@@ -141,7 +141,7 @@ const navOrder = [
   "code",
   "search",
   "image",
-  "cyber",
+  "calculator",
   "about",
   "settings",
 ];
@@ -163,7 +163,7 @@ function localizeNav() {
 }
 $('#nav button[data-view="map"]').remove();
 $('#nav button[data-view="image"]').remove();
-$("#nav").insertAdjacentHTML("beforeend", '<button data-view="cyber">▰ <span>Cyber Surfer</span></button>');
+$("#nav").insertAdjacentHTML("beforeend", '<button data-view="calculator">⌗ <span>Calculator</span></button>');
 $("#nav").insertAdjacentHTML(
   "beforeend",
   '<button data-view="weather">☀ <span>Weather & GPS</span></button><button data-view="gallery">▧ <span>Gallery</span></button><button data-view="about">✦ <span>About Ameer</span></button>',
@@ -182,7 +182,7 @@ $("#nav").insertAdjacentHTML(
 );
 const groupViews = {
   workspace: ["home", "tasks", "notes", "events", "projects"],
-  tools: ["weather", "translate", "code", "search", "apps", "explore", "gallery", "about", "cyber"],
+  tools: ["weather", "translate", "code", "search", "apps", "explore", "gallery", "about", "calculator"],
   account: ["account", "settings"],
 };
 function showGroup(group) {
@@ -462,7 +462,7 @@ function render() {
         ? collection(view)
         : view === "settings"
           ? settingsView()
-    : view === "cyber" ? `<div class="page"><div class="page-head"><div><h1>Cyber Surfer</h1><p class="sub">Ride the neon course.</p></div></div></div>`
+    : view === "calculator" ? `<div class="page"><div class="page-head"><div><h1>Calculator</h1><p class="sub">Quick arithmetic for your day.</p></div></div></div>`
     : view === "account"
             ? accountView()
             : toolsView(view);

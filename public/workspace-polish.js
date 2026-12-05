@@ -5,6 +5,12 @@
     const page = document.querySelector("#content .page");
     if (!page) return;
     page.classList.add("royal-view-enter");
+    if(view==="settings"&&!page.querySelector("#replayRoyalIntro")){
+      const introCard=document.createElement("section");
+      introCard.className="card panel data-panel";
+      introCard.innerHTML='<h2>Royal intro</h2><p class="sub">Watch the Royal wordmark reveal again.</p><button type="button" class="secondary" id="replayRoyalIntro">Replay intro</button>';
+      page.append(introCard);
+    }
     if (view !== "home" || page.querySelector(".overview-live-grid")) return;
     const tasks = items.filter(x => x.kind === "task" && x.status !== "done");
     const notes = items.filter(x => x.kind === "note").slice(0, 3);
@@ -20,4 +26,5 @@
     if(stats) stats.insertAdjacentElement("afterend",widget); else page.prepend(widget);
     const timer=setInterval(()=>{const clock=document.getElementById("overviewClock");if(!clock){clearInterval(timer);return;}clock.textContent=new Date().toLocaleTimeString(settings.language||"en",{hour:"numeric",minute:"2-digit"});},15000);
   };
+  document.addEventListener("click",event=>{if(event.target.closest("#replayRoyalIntro"))window.playRoyalIntro?.();});
 })();

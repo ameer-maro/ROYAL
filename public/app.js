@@ -267,22 +267,20 @@ const niceDate = (s) =>
     : "";
 const systemTheme = matchMedia("(prefers-color-scheme: dark)");
 function applyTheme() {
-  const selected = settings.theme || "system";
-  const resolved =
-    selected === "system"
-      ? systemTheme.matches
-        ? "midnight"
-        : "sky"
-      : { light: "sky", dark: "midnight" }[selected] || selected;
+  const saved = settings.theme || "blue";
+  const palette = ({system:"blue",sky:"blue",midnight:"blue",aurora:"blue",rose:"gold",sand:"gold",graphite:"black"})[saved] || saved;
+  const mode = settings.themeMode || (systemTheme.matches ? "dark" : "light");
+  const resolved = `${["black","blue","gold"].includes(palette) ? palette : "blue"}-${mode}`;
   document.body.dataset.theme = resolved;
   document.body.dataset.motion = settings.motion || "full";
   document.body.dataset.typeScale = settings.typeScale || "standard";
   document.body.classList.toggle(
     "dark",
-    ["midnight", "aurora", "graphite"].includes(resolved),
+    mode === "dark",
   );
   $("#themeToggle").title =
-    `Theme: ${selected}. Open Settings to choose a theme.`;
+    `Switch to ${mode === "dark" ? "light" : "dark"} theme`;
+  $("#themeToggle").setAttribute("aria-label", `Switch to ${mode === "dark" ? "light" : "dark"} theme`);
   if ($('#quickLanguage')) $('#quickLanguage').value = settings.language || 'en';
 }
 systemTheme.addEventListener("change", applyTheme);
@@ -417,21 +415,14 @@ function toolsView(v) {
 }
 function settingsView() {
   const themes = [
-    ["system", "Automatic", "Follow your device"],
-    ["sky", "Sky", "Bright and open"],
-    ["midnight", "Midnight", "Deep blue"],
-    ["aurora", "Aurora", "Northern lights"],
-    ["rose", "Rose", "Warm blush"],
-    ["sand", "Sand", "Quiet gold"],
-    ["graphite", "Graphite", "Focused contrast"],
+    ["black", "Black & white", "Clean monochrome"],
+    ["blue", "Blue & white", "Royal blue glass"],
+    ["gold", "Gold & black", "Warm royal contrast"],
   ];
-  const current =
-    { light: "sky", dark: "midnight" }[settings.theme] ||
-    settings.theme ||
-    "system";
+  const current = ({system:"blue",sky:"blue",midnight:"blue",aurora:"blue",rose:"gold",sand:"gold",graphite:"black"})[settings.theme] || settings.theme || "blue";
   return `<div class="page settings-page">${header("Settings", "Shape Royal around your day.")}
     <div class="settings-intro card"><span class="settings-intro-mark">✦</span><div><div class="eyebrow">MAKE IT YOURS</div><h2>Your space, your atmosphere.</h2><p>Choose a look, set your pace, and make every detail feel right.</p></div></div>
-    <div class="settings-grid"><section class="card panel"><h2>Appearance</h2><p class="sub">${user?.guest ? 'Your theme is saved in this browser.' : 'Your theme follows you across devices.'}</p><label>Display name<input id="settingName" value="${esc(settings.name || "")}" placeholder="What should Royal call you?"></label><label class="theme-select-label">Theme<select id="settingTheme">${themes.map(([value, label]) => `<option value="${value}" ${current === value ? "selected" : ""}>${label}</option>`).join("")}</select></label><div class="theme-grid" role="group" aria-label="Choose theme">${themes.map(([value, label, description]) => `<button type="button" class="theme-choice ${current === value ? "selected" : ""}" data-theme-choice="${value}" aria-pressed="${current === value}"><span class="theme-swatch theme-swatch-${value}"></span><strong>${label}</strong><small>${description}</small></button>`).join("")}</div></section>
+    <div class="settings-grid"><section class="card panel"><h2>Appearance</h2><p class="sub">${user?.guest ? 'Your theme is saved in this browser.' : 'Your theme follows you across devices.'} Choose a palette here; use the top bar to switch between its light and dark style.</p><label>Display name<input id="settingName" value="${esc(settings.name || "")}" placeholder="What should Royal call you?"></label><label class="theme-select-label">Palette<select id="settingTheme">${themes.map(([value, label]) => `<option value="${value}" ${current === value ? "selected" : ""}>${label}</option>`).join("")}</select></label><div class="theme-grid" role="group" aria-label="Choose theme">${themes.map(([value, label, description]) => `<button type="button" class="theme-choice ${current === value ? "selected" : ""}" data-theme-choice="${value}" aria-pressed="${current === value}"><span class="theme-swatch theme-swatch-${value}"></span><strong>${label}</strong><small>${description}</small></button>`).join("")}</div></section>
     <section class="card panel"><h2>Comfort & language</h2><p class="sub">Tune the rhythm and readability.</p><label>Motion<select id="settingMotion"><option value="full" ${settings.motion !== "calm" && settings.motion !== "off" ? "selected" : ""}>Expressive</option><option value="calm" ${settings.motion === "calm" ? "selected" : ""}>Calm</option><option value="off" ${settings.motion === "off" ? "selected" : ""}>Still</option></select></label><label>Text size<select id="settingTypeScale"><option value="standard" ${settings.typeScale !== "large" ? "selected" : ""}>Standard</option><option value="large" ${settings.typeScale === "large" ? "selected" : ""}>Larger</option></select></label><label>Interface language<select id="settingLanguage"><option value="en" ${settings.language === "en" || !settings.language ? "selected" : ""}>English</option><option value="es" ${settings.language === "es" ? "selected" : ""}>Español</option><option value="fr" ${settings.language === "fr" ? "selected" : ""}>Français</option><option value="ar" ${settings.language === "ar" ? "selected" : ""}>العربية</option></select></label><label>Default city<input id="settingCity" value="${esc(settings.city || "New York")}" placeholder="City for weather and map"></label><p class="notice">Royal’s interface is available in four languages. Your own notes and external results keep their original language.</p></section></div><div class="settings-actions"><button class="primary" id="saveSettings">Save preferences</button><span id="settingsSaveStatus" role="status"></span></div><section class="card panel data-panel"><h2>Your data</h2><p class="sub">Download your tasks, notes, events, projects, goals, and preferences.</p><button class="secondary" id="exportData">Download JSON</button></section></div>`;
 }
 function accountView() {
@@ -586,16 +577,11 @@ document.addEventListener("click", async (e) => {
   try {
     if (b.dataset.themeChoice) {
       $("#settingTheme").value = b.dataset.themeChoice;
-      const preview =
-        b.dataset.themeChoice === "system"
-          ? systemTheme.matches
-            ? "midnight"
-            : "sky"
-          : b.dataset.themeChoice;
+      const preview = `${b.dataset.themeChoice}-${settings.themeMode || (systemTheme.matches?"dark":"light")}`;
       document.body.dataset.theme = preview;
       document.body.classList.toggle(
         "dark",
-        ["midnight", "aurora", "graphite"].includes(preview),
+        preview.endsWith("-dark"),
       );
       document.querySelectorAll(".theme-choice").forEach((choice) => {
         const selected = choice === b;
@@ -619,11 +605,9 @@ document.addEventListener("click", async (e) => {
     }
     if (b.id === "closeDialog" || b.id === "cancelDialog") $("#editor").close();
     if (b.id === "themeToggle") {
-      const theme = document.body.classList.contains("dark")
-        ? "sky"
-        : "midnight";
-      await api("/api/settings", "PUT", { theme });
-      settings.theme = theme;
+      const themeMode = document.body.classList.contains("dark") ? "light" : "dark";
+      await api("/api/settings", "PUT", { themeMode });
+      settings.themeMode = themeMode;
       applyTheme();
     }
     if (b.id === "locate") {
